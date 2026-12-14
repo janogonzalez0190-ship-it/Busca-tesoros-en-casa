@@ -41,7 +41,7 @@
       box-shadow: 0 2px 10px rgba(0,0,0,.08);
     }
     .header-row {
-      max-width: 920px;
+      max-width: 940px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -54,7 +54,7 @@
     .tabs {
       display: flex;
       gap: 8px;
-      max-width: 920px;
+      max-width: 940px;
       margin: 12px auto 0;
     }
     .tab-btn {
@@ -73,7 +73,7 @@
       color: var(--primary);
     }
     main {
-      max-width: 920px;
+      max-width: 940px;
       margin: 18px auto;
       padding: 0 16px;
     }
@@ -206,77 +206,54 @@
       padding: 12px;
       margin-top: 12px;
     }
-    /* Plano vista desde arriba */
-    .topdown-wrapper {
-      background: #E2E8F0;
-      border: 3px solid #334155;
+    /* Distribución de espacios de la casa */
+    .house-map-box {
+      background: #F1F5F9;
+      border: 2px solid #64748B;
       border-radius: 16px;
-      padding: 10px;
+      padding: 12px;
       margin-top: 10px;
     }
-    .topdown-grid {
+    .house-rooms-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
     }
-    .topdown-cell {
-      min-height: 76px;
-      border-radius: 10px;
-      border: 2px dashed #94A3B8;
-      background: #F8FAFC;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+    .space-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px 8px;
       text-align: center;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+      transition: all 0.15s ease;
     }
-    .topdown-cell:active {
-      transform: scale(0.96);
+    .space-card:active {
+      transform: scale(0.97);
     }
-    .topdown-cell.filled {
-      border-style: solid;
-      border-color: #475569;
-      background: #FFFFFF;
-      font-weight: 700;
-    }
-    .topdown-cell.active-clue-cell {
+    .space-card.active-clue {
       border-color: var(--primary);
       background: #FFF0E8;
-      box-shadow: inset 0 0 0 2px rgba(255,107,53,0.35);
+      box-shadow: 0 0 0 2px rgba(255,107,53,0.2);
     }
-    .topdown-cell.forbidden-cell {
-      border-style: solid;
+    .space-card.forbidden {
       border-color: var(--danger);
       background: #FFE4E6;
       color: #9F1239;
+    }
+    .space-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .space-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .space-card.forbidden .space-meta {
+      color: #9F1239;
       font-weight: 700;
-    }
-    .cell-icon { font-size: 1.2rem; line-height: 1.1; }
-    .cell-name { font-size: 0.76rem; margin-top: 2px; word-break: break-word; }
-    .cell-tag { font-size: 0.68rem; opacity: 0.8; margin-top: 2px; }
-    .brush-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-    .brush-pill {
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #F8FAFC;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .brush-pill.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
     }
     .radar-meter {
       height: 16px;
@@ -315,13 +292,14 @@
       margin-top: 8px;
       display: block;
     }
-    .player-pills {
+    .pills-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
-    .player-pill {
+    .pill-btn {
       padding: 7px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -330,10 +308,15 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
-    .player-pill.active {
+    .pill-btn.active {
       background: #4338CA;
       color: #fff;
       border-color: #4338CA;
+    }
+    .pill-btn.house-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
     .prize-banner {
       background: linear-gradient(135deg, #FEF9C3, #FDE68A);
@@ -362,19 +345,30 @@
   <main>
     <!-- VISTA JUGAR -->
     <section id="playView">
-      <div class="card" id="multiplayerPlayCard">
+      <div class="card" id="proHousesPlayCard">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <strong>👥 Exploradores en misión</strong>
-          <span class="badge pro" id="multiplayerModeTag">MODO PRO: MISMO TESORO FINAL</span>
+          <strong>🏠 Casas disponibles (Modo Pro)</strong>
+          <span class="badge pro">MISMO PREMIO FINAL</span>
         </div>
         <div class="small" style="margin-top:4px;">
-          Cada jugador sigue sus propias pistas, pero todos llegan al mismo cofre/premio final.
+          Elige en qué casa están jugando hoy (ej. tu casa o la casa de los abuelos).
         </div>
-        <div class="player-pills" id="playPlayerPills" style="margin-top:10px;"></div>
+        <div class="pills-row" id="playHousePills"></div>
+      </div>
+
+      <div class="card" id="proPlayersPlayCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>👥 Exploradores con rutas distintas</strong>
+          <span class="badge pro">RUTAS AL MISMO TESORO</span>
+        </div>
+        <div class="small" style="margin-top:4px;">
+          Cada jugador sigue sus propias pistas, pero todos llegan al mismo premio final.
+        </div>
+        <div class="pills-row" id="playPlayerPills"></div>
       </div>
 
       <div class="prize-banner">
-        <strong>🏆 Premio final común:</strong> <span id="sharedPrizeText">El gran cofre pirata del patio</span>
+        <strong>🏆 Premio final común:</strong> <span id="sharedPrizeText">El gran cofre pirata</span>
       </div>
 
       <div class="card">
@@ -403,7 +397,7 @@
               <span class="small">(Tócalo para hablar)</span>
             </div>
             <div class="pirate-speech-text" id="pirateSpeech">
-              ¡Arrr, grumete! Tócame o usa el plano y el radar para seguir la pista.
+              ¡Arrr, grumete! Tócame o revisa los espacios de la casa para seguir la pista.
             </div>
           </div>
         </div>
@@ -436,11 +430,11 @@
 
         <div class="card" style="margin-bottom:14px; background:#FFFDF9;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>🗺️ Plano de la casa (vista desde arriba)</strong>
+            <strong>🏠 Espacios de <span id="playHouseNameLabel">esta casa</span></strong>
             <span class="small">Toca un espacio para probar el radar</span>
           </div>
-          <div class="topdown-wrapper">
-            <div class="topdown-grid" id="playTopdownGrid"></div>
+          <div class="house-map-box">
+            <div class="house-rooms-grid" id="playSpacesGrid"></div>
           </div>
         </div>
 
@@ -476,8 +470,8 @@
           <div>
             <label for="planSelect">Plan activo (simulador)</label>
             <select id="planSelect" onchange="changePlan(this.value)">
-              <option value="free">Gratis (1 jugador, hasta 5 pistas)</option>
-              <option value="pro">Pro (Varios jugadores con rutas distintas al mismo premio)</option>
+              <option value="free">Gratis (1 casa, 1 jugador, hasta 5 pistas)</option>
+              <option value="pro">Pro (Varias casas + varios jugadores al mismo premio)</option>
             </select>
           </div>
           <div>
@@ -489,49 +483,68 @@
           </div>
         </div>
         <div style="margin-top:12px;">
-          <label for="sharedPrizeInput">Premio final común (todos los jugadores llegan aquí)</label>
-          <input id="sharedPrizeInput" type="text" oninput="updateSharedPrize(this.value)" placeholder="Ej: Cofre pirata con sorpresas en el patio" />
+          <label for="sharedPrizeInput">Premio final común (todos los jugadores y casas llegan aquí)</label>
+          <input id="sharedPrizeInput" type="text" oninput="updateSharedPrize(this.value)" placeholder="Ej: Cofre pirata con sorpresas" />
+        </div>
+
+        <div id="proHousesSection" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <label>Casas en modo Pro (ej: Tu casa, Casa de los abuelos)</label>
+          <div class="pills-row" id="parentHousePills"></div>
+          <div class="grid-2">
+            <div>
+              <label for="newHouseNameInput">Nombre de nueva casa</label>
+              <input id="newHouseNameInput" type="text" placeholder="Ej: Casa de los abuelos" />
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px;">
+              <button type="button" class="btn-secondary" onclick="addHouse()">➕ Agregar casa</button>
+              <button type="button" class="btn-outline" onclick="removeCurrentHouse()">🗑️ Quitar casa</button>
+            </div>
+          </div>
         </div>
 
         <div id="proPlayersSection" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-          <label>Jugadores en modo Pro (cada uno tiene su propia lista de pistas)</label>
-          <div class="player-pills" id="parentPlayerPills"></div>
+          <label>Jugadores en la casa activa (cada uno tiene su propia lista de pistas)</label>
+          <div class="pills-row" id="parentPlayerPills"></div>
           <div class="grid-2">
             <div>
               <label for="newPlayerNameInput">Nombre nuevo jugador</label>
               <input id="newPlayerNameInput" type="text" placeholder="Ej: Sofía" />
             </div>
             <div style="display:flex; align-items:flex-end; gap:8px;">
-              <button class="btn-secondary" onclick="addPlayer()">➕ Agregar jugador</button>
-              <button class="btn-outline" onclick="removeCurrentPlayer()">🗑️ Quitar actual</button>
+              <button type="button" class="btn-secondary" onclick="addPlayer()">➕ Agregar jugador</button>
+              <button type="button" class="btn-outline" onclick="removeCurrentPlayer()">🗑️ Quitar jugador</button>
             </div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>📐 Diseñador rápido de casa y espacios (vista desde arriba)</h2>
+        <h2>🏠 Distribución de espacios de <span id="parentHouseNameLabel">esta casa</span></h2>
         <div class="small">
-          1) Elige qué colocar o marcar abajo. 2) Toca cualquier cuadro del plano de arriba para ubicar el espacio o marcar zona prohibida al instante.
+          Agrega los espacios que tiene esta casa (como Baño, Living, Cocina, Patio, Quincho/Loggia, Pieza de abuelos, etc.). Toca un espacio para moverlo de orden o marcar/quitar ⛔ Zona prohibida.
         </div>
-
-        <div class="brush-pills" id="brushPills"></div>
 
         <div class="grid-2" style="margin-top:10px;">
           <div>
-            <label for="customRoomInput">O crea / renombra un espacio rápido</label>
+            <label for="newSpaceNameInput">Agregar espacio a esta casa</label>
             <div style="display:flex; gap:8px;">
-              <input id="customRoomInput" type="text" placeholder="Ej: Pieza, Bodega, Terraza..." />
-              <button type="button" class="btn-secondary" onclick="addCustomRoom()">➕</button>
+              <input id="newSpaceNameInput" type="text" placeholder="Ej: Baño, Quincho, Terraza..." />
+              <button type="button" class="btn-secondary" onclick="addSpaceToHouse()">➕</button>
             </div>
           </div>
-          <div style="display:flex; align-items:flex-end; gap:8px;">
-            <button type="button" class="btn-outline" onclick="resetTopdownLayout()">↩️ Plano base</button>
+          <div>
+            <label for="spaceActionSelect">Al tocar un espacio en la distribución:</label>
+            <select id="spaceActionSelect">
+              <option value="select">Seleccionar espacio para la pista</option>
+              <option value="forbid">Alternar ⛔ Zona prohibida</option>
+              <option value="move_up">Mover espacio hacia adelante</option>
+              <option value="delete">Quitar espacio de esta casa</option>
+            </select>
           </div>
         </div>
 
-        <div class="topdown-wrapper">
-          <div class="topdown-grid" id="parentTopdownGrid"></div>
+        <div class="house-map-box">
+          <div class="house-rooms-grid" id="parentSpacesGrid"></div>
         </div>
       </div>
 
@@ -575,8 +588,8 @@
         </div>
 
         <div class="btn-row">
-          <button class="btn-primary" id="saveClueBtn" onclick="saveClue()">💾 Guardar pista</button>
-          <button class="btn-outline hidden" id="cancelEditBtn" onclick="cancelEdit()">Cancelar edición</button>
+          <button type="button" class="btn-primary" id="saveClueBtn" onclick="saveClue()">💾 Guardar pista</button>
+          <button type="button" class="btn-outline hidden" id="cancelEditBtn" onclick="cancelEdit()">Cancelar edición</button>
         </div>
       </div>
 
@@ -588,33 +601,17 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'buscatesoro_state_v6';
+    const STORAGE_KEY = 'buscatesoro_state_v7';
 
-    const DEFAULT_ROOMS = [
-      { name: 'Entrada', icon: '🏡' },
-      { name: 'Living', icon: '🛋️' },
-      { name: 'Cocina', icon: '🍽️' },
-      { name: 'Baño', icon: '🛁' },
-      { name: 'Pasillo', icon: '🚪' },
-      { name: 'Dormitorio', icon: '🛏️' },
-      { name: 'Quincho / Loggia', icon: '🔥' },
-      { name: 'Patio', icon: '🌿' }
-    ];
-
-    // 12 celdas (3 filas x 4 columnas) vista desde arriba
-    const DEFAULT_TOPDOWN_CELLS = [
-      { room: 'Entrada', forbidden: false },
-      { room: 'Living', forbidden: false },
-      { room: 'Cocina', forbidden: false },
-      { room: 'Quincho / Loggia', forbidden: false },
-      { room: 'Pasillo', forbidden: false },
-      { room: 'Baño', forbidden: false },
-      { room: 'Dormitorio', forbidden: false },
-      { room: 'Patio', forbidden: false },
-      { room: '', forbidden: false },
-      { room: 'Patio', forbidden: false },
-      { room: '', forbidden: true },
-      { room: 'Patio', forbidden: false }
+    const DEFAULT_SPACES = [
+      { name: 'Entrada', icon: '🏡', forbidden: false },
+      { name: 'Living', icon: '🛋️', forbidden: false },
+      { name: 'Cocina', icon: '🍽️', forbidden: false },
+      { name: 'Baño', icon: '🛁', forbidden: false },
+      { name: 'Pasillo', icon: '🚪', forbidden: false },
+      { name: 'Dormitorio', icon: '🛏️', forbidden: false },
+      { name: 'Quincho / Loggia', icon: '🔥', forbidden: false },
+      { name: 'Patio', icon: '🌿', forbidden: false }
     ];
 
     const CHALLENGES_BY_AGE = {
@@ -638,25 +635,22 @@
 
     const PIRATE_PHRASES = {
       tap: [
-        '¡Arrr! Mira el plano desde arriba y revisa cada espacio, incluido el baño y el patio.',
+        '¡Arrr! Revisa bien la distribución de espacios de la casa, incluido el baño y el patio.',
         '¡Por mil anclas! Cada jugador sigue su ruta, pero todos vamos por el mismo tesoro.',
-        '¡A la carga, grumete! Lee la pista, escucha el mensaje de voz y cumple el reto.'
+        '¡A la carga, grumete! Lee bien la pista, escucha el mensaje de voz y cumple el reto.'
       ],
-      cold: '❄️ ¡Brisa helada! Estás lejos del escondite, revisa otro sector del plano.',
+      cold: '❄️ ¡Brisa helada! Estás lejos del escondite, revisa otro espacio.',
       warm: '🌤️ ¡Se siente tibio el viento! Vas por buen camino.',
       hot: '🔥 ¡Fuego en cubierta! ¡El escondite está muy cerca!',
-      danger: '⛔ ¡Cuidado, zona prohibida en el plano! Retrocede y busca por otro lado.'
+      danger: '⛔ ¡Cuidado, zona prohibida en esta casa! Retrocede y busca por otro lado.'
     };
 
-    function getDefaultState() {
+    function createHouse(id, name, extraSpaces = []) {
       return {
-        plan: 'free',
-        ageGroup: '5-7',
-        sharedPrize: '🏆 Cofre pirata con sorpresas en el patio',
+        id,
+        name,
+        spaces: [...JSON.parse(JSON.stringify(DEFAULT_SPACES)), ...extraSpaces],
         activePlayerId: 'p1',
-        rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS)),
-        topdownCells: JSON.parse(JSON.stringify(DEFAULT_TOPDOWN_CELLS)),
-        activeBrush: 'Baño',
         players: [
           {
             id: 'p1',
@@ -664,17 +658,17 @@
             currentIndex: 0,
             clues: [
               {
-                id: 'c1',
+                id: 'c_' + id + '_1',
                 room: 'Living',
-                text: 'Revisa bajo un cojín del sofá o cerca de la mesa central.',
+                text: `En ${name}: revisa bajo un cojín del sofá o cerca de la mesa central.`,
                 challengeId: 'jump5',
                 photoData: '',
                 voiceData: ''
               },
               {
-                id: 'c2',
+                id: 'c_' + id + '_2',
                 room: 'Baño',
-                text: 'Busca cerca de la toalla colgada o junto al borde del lavamanos.',
+                text: `En ${name}: busca cerca de la toalla colgada o junto al lavamanos.`,
                 challengeId: 'clap3',
                 photoData: '',
                 voiceData: ''
@@ -687,23 +681,38 @@
             currentIndex: 0,
             clues: [
               {
-                id: 'c3',
+                id: 'c_' + id + '_3',
                 room: 'Cocina',
-                text: 'Mira cerca de los paños de cocina o sobre una silla del comedor.',
+                text: `En ${name}: mira cerca de los paños de cocina o sobre una silla.`,
                 challengeId: 'color',
                 photoData: '',
                 voiceData: ''
               },
               {
-                id: 'c4',
+                id: 'c_' + id + '_4',
                 room: 'Baño',
-                text: 'Revisa dentro de una cesta seca cerca del baño o junto a la puerta.',
+                text: `En ${name}: revisa dentro de una cesta seca cerca del baño.`,
                 challengeId: 'tiptoe',
                 photoData: '',
                 voiceData: ''
               }
             ]
           }
+        ]
+      };
+    }
+
+    function getDefaultState() {
+      return {
+        plan: 'free',
+        ageGroup: '5-7',
+        sharedPrize: '🏆 Cofre pirata con sorpresas',
+        activeHouseId: 'h1',
+        houses: [
+          createHouse('h1', 'Mi casa'),
+          createHouse('h2', 'Casa de los abuelos', [
+            { name: 'Antejardín', icon: '🌸', forbidden: false }
+          ])
         ],
         editingClueId: null,
         tempPhoto: '',
@@ -732,15 +741,24 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function getRoomIcon(roomName) {
-      return state.rooms.find((r) => r.name === roomName)?.icon || '🏠';
+    function getActiveHouse() {
+      if (state.plan !== 'pro') {
+        return state.houses[0];
+      }
+      return state.houses.find((h) => h.id === state.activeHouseId) || state.houses[0];
     }
 
     function getActivePlayer() {
+      const house = getActiveHouse();
       if (state.plan !== 'pro') {
-        return state.players[0];
+        return house.players[0];
       }
-      return state.players.find((p) => p.id === state.activePlayerId) || state.players[0];
+      return house.players.find((p) => p.id === house.activePlayerId) || house.players[0];
+    }
+
+    function getSpaceIcon(spaceName) {
+      const house = getActiveHouse();
+      return house.spaces.find((s) => s.name === spaceName)?.icon || '🏠';
     }
 
     function getChallengeText(ageGroup, challengeId, seedIndex = 0) {
@@ -765,8 +783,10 @@
     function changePlan(newPlan) {
       state.plan = newPlan;
       if (newPlan === 'free') {
-        state.activePlayerId = state.players[0].id;
+        state.activeHouseId = state.houses[0].id;
+        state.houses[0].activePlayerId = state.houses[0].players[0].id;
       }
+      cancelEdit();
       saveState();
       renderAll();
     }
@@ -783,111 +803,125 @@
       document.getElementById('sharedPrizeText').textContent = state.sharedPrize;
     }
 
+    function selectHouse(houseId) {
+      state.activeHouseId = houseId;
+      cancelEdit();
+      saveState();
+      renderAll();
+    }
+
+    function addHouse() {
+      const input = document.getElementById('newHouseNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+      const id = 'h_' + Date.now();
+      state.houses.push(createHouse(id, name));
+      state.activeHouseId = id;
+      input.value = '';
+      cancelEdit();
+      saveState();
+      renderAll();
+    }
+
+    function removeCurrentHouse() {
+      if (state.houses.length <= 1) return;
+      state.houses = state.houses.filter((h) => h.id !== state.activeHouseId);
+      state.activeHouseId = state.houses[0].id;
+      cancelEdit();
+      saveState();
+      renderAll();
+    }
+
     function addPlayer() {
+      const house = getActiveHouse();
       const input = document.getElementById('newPlayerNameInput');
       const name = input.value.trim();
       if (!name) return;
       const newId = 'p_' + Date.now();
-      state.players.push({
+      const defaultSpace = house.spaces[0]?.name || 'Baño';
+      house.players.push({
         id: newId,
         name,
         currentIndex: 0,
         clues: [
           {
             id: 'c_' + Date.now(),
-            room: 'Baño',
-            text: `Primera pista de ${name}: busca cerca del espejo o junto a la puerta del baño.`,
+            room: defaultSpace,
+            text: `Primera pista de ${name} en ${house.name}: busca en ${defaultSpace}.`,
             challengeId: 'auto',
             photoData: '',
             voiceData: ''
           }
         ]
       });
-      state.activePlayerId = newId;
+      house.activePlayerId = newId;
       input.value = '';
       saveState();
       renderAll();
     }
 
     function removeCurrentPlayer() {
-      if (state.players.length <= 1) return;
-      state.players = state.players.filter((p) => p.id !== state.activePlayerId);
-      state.activePlayerId = state.players[0].id;
+      const house = getActiveHouse();
+      if (house.players.length <= 1) return;
+      house.players = house.players.filter((p) => p.id !== house.activePlayerId);
+      house.activePlayerId = house.players[0].id;
       saveState();
       renderAll();
     }
 
     function selectPlayer(playerId) {
-      state.activePlayerId = playerId;
-      state.editingClueId = null;
+      const house = getActiveHouse();
+      house.activePlayerId = playerId;
+      cancelEdit();
       saveState();
       renderAll();
     }
 
-    function setBrush(brush) {
-      state.activeBrush = brush;
-      if (brush !== '__FORBIDDEN__' && brush !== '__CLEAR__') {
-        const select = document.getElementById('roomSelect');
-        if (select) select.value = brush;
-      }
-      saveState();
-      renderBrushPills();
-    }
-
-    function addCustomRoom() {
-      const input = document.getElementById('customRoomInput');
+    function addSpaceToHouse() {
+      const house = getActiveHouse();
+      const input = document.getElementById('newSpaceNameInput');
       const name = input.value.trim();
       if (!name) return;
-      if (!state.rooms.some((r) => r.name.toLowerCase() === name.toLowerCase())) {
-        state.rooms.push({ name, icon: '📌' });
+      if (!house.spaces.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
+        house.spaces.push({ name, icon: '🏠', forbidden: false });
       }
-      state.activeBrush = name;
       input.value = '';
-      saveState();
-      renderRoomSelect();
-      renderBrushPills();
-    }
-
-    function resetTopdownLayout() {
-      state.rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
-      state.topdownCells = JSON.parse(JSON.stringify(DEFAULT_TOPDOWN_CELLS));
-      state.activeBrush = 'Baño';
       saveState();
       renderAll();
     }
 
-    function handleParentCellTap(index) {
-      const cell = state.topdownCells[index];
-      if (!cell) return;
+    function handleParentSpaceTap(index) {
+      const house = getActiveHouse();
+      const space = house.spaces[index];
+      if (!space) return;
+      const action = document.getElementById('spaceActionSelect').value;
 
-      if (state.activeBrush === '__FORBIDDEN__') {
-        cell.forbidden = !cell.forbidden;
-      } else if (state.activeBrush === '__CLEAR__') {
-        cell.room = '';
-        cell.forbidden = false;
-      } else {
-        cell.room = state.activeBrush;
-        cell.forbidden = false;
-        document.getElementById('roomSelect').value = state.activeBrush;
+      if (action === 'select') {
+        document.getElementById('roomSelect').value = space.name;
+      } else if (action === 'forbid') {
+        space.forbidden = !space.forbidden;
+      } else if (action === 'move_up' && index > 0) {
+        const temp = house.spaces[index - 1];
+        house.spaces[index - 1] = house.spaces[index];
+        house.spaces[index] = temp;
+      } else if (action === 'delete' && house.spaces.length > 1) {
+        house.spaces.splice(index, 1);
       }
+
       saveState();
-      renderParentTopdown();
+      renderAll();
     }
 
-    function handlePlayCellTap(index) {
-      const cell = state.topdownCells[index];
-      if (!cell) return;
-      if (cell.forbidden) {
+    function handlePlaySpaceTap(spaceName) {
+      const house = getActiveHouse();
+      const space = house.spaces.find((s) => s.name === spaceName);
+      if (space && space.forbidden) {
         setRadar('danger');
-        return;
-      }
-      if (!cell.room) {
-        setRadar('cold');
         return;
       }
       const player = getActivePlayer();
       const clue = player.clues[player.currentIndex];
-      if (clue && clue.room === cell.room) {
+      if (clue && clue.room === spaceName) {
         setRadar('hot');
       } else {
         setRadar('warm');
@@ -1168,106 +1202,83 @@
     }
 
     function renderRoomSelect() {
+      const house = getActiveHouse();
       const select = document.getElementById('roomSelect');
-      const prev = select.value || 'Baño';
+      const prev = select.value;
       select.innerHTML = '';
-      state.rooms.forEach((r) => {
+      house.spaces.forEach((s) => {
         const opt = document.createElement('option');
-        opt.value = r.name;
-        opt.textContent = `${r.icon} ${r.name}`;
-        if (r.name === prev) opt.selected = true;
+        opt.value = s.name;
+        opt.textContent = `${s.icon} ${s.name}${s.forbidden ? ' (⛔ Prohibida)' : ''}`;
+        if (s.name === prev) opt.selected = true;
         select.appendChild(opt);
       });
     }
 
-    function renderBrushPills() {
-      const container = document.getElementById('brushPills');
-      container.innerHTML = '';
-      state.rooms.forEach((r) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'brush-pill' + (state.activeBrush === r.name ? ' active' : '');
-        btn.textContent = `${r.icon} ${r.name}`;
-        btn.onclick = () => setBrush(r.name);
-        container.appendChild(btn);
-      });
-
-      const forbidBtn = document.createElement('button');
-      forbidBtn.type = 'button';
-      forbidBtn.className = 'brush-pill' + (state.activeBrush === '__FORBIDDEN__' ? ' active' : '');
-      forbidBtn.textContent = '⛔ Zona prohibida';
-      forbidBtn.onclick = () => setBrush('__FORBIDDEN__');
-      container.appendChild(forbidBtn);
-
-      const clearBtn = document.createElement('button');
-      clearBtn.type = 'button';
-      clearBtn.className = 'brush-pill' + (state.activeBrush === '__CLEAR__' ? ' active' : '');
-      clearBtn.textContent = '🧹 Vaciar cuadro';
-      clearBtn.onclick = () => setBrush('__CLEAR__');
-      container.appendChild(clearBtn);
-    }
-
-    function renderPlayTopdown(activeRoom) {
-      const grid = document.getElementById('playTopdownGrid');
+    function renderPlaySpaces(activeRoom) {
+      const house = getActiveHouse();
+      const grid = document.getElementById('playSpacesGrid');
       grid.innerHTML = '';
-      state.topdownCells.forEach((cell, idx) => {
+      house.spaces.forEach((s, idx) => {
+        const isCurrent = !s.forbidden && s.name === activeRoom;
         const div = document.createElement('div');
-        const isCurrent = !cell.forbidden && cell.room && cell.room === activeRoom;
         div.className =
-          'topdown-cell' +
-          (cell.room ? ' filled' : '') +
-          (isCurrent ? ' active-clue-cell' : '') +
-          (cell.forbidden ? ' forbidden-cell' : '');
-
-        if (cell.forbidden) {
-          div.innerHTML = `<div class="cell-icon">⛔</div><div class="cell-name">${cell.room || 'Prohibido'}</div><div class="cell-tag">No pasar</div>`;
-        } else if (cell.room) {
-          div.innerHTML = `<div class="cell-icon">${getRoomIcon(cell.room)}</div><div class="cell-name">${cell.room}</div><div class="cell-tag">${isCurrent ? '🎯 Pista aquí' : 'Tocar'}</div>`;
-        } else {
-          div.innerHTML = `<div class="cell-icon">·</div><div class="cell-name">Libre</div>`;
-        }
-        div.onclick = () => handlePlayCellTap(idx);
+          'space-card' +
+          (isCurrent ? ' active-clue' : '') +
+          (s.forbidden ? ' forbidden' : '');
+        div.innerHTML = `
+          <div class="space-title">${idx + 1}. ${s.icon} ${s.name}</div>
+          <div class="space-meta">${s.forbidden ? '⛔ Zona prohibida' : (isCurrent ? '🎯 Pista actual' : 'Tocar espacio')}</div>
+        `;
+        div.onclick = () => handlePlaySpaceTap(s.name);
         grid.appendChild(div);
       });
     }
 
-    function renderParentTopdown() {
-      const grid = document.getElementById('parentTopdownGrid');
+    function renderParentSpaces() {
+      const house = getActiveHouse();
+      const grid = document.getElementById('parentSpacesGrid');
       grid.innerHTML = '';
-      state.topdownCells.forEach((cell, idx) => {
+      house.spaces.forEach((s, idx) => {
         const div = document.createElement('div');
-        div.className =
-          'topdown-cell' +
-          (cell.room ? ' filled' : '') +
-          (cell.forbidden ? ' forbidden-cell' : '');
-
-        if (cell.forbidden) {
-          div.innerHTML = `<div class="cell-icon">⛔</div><div class="cell-name">${cell.room || 'Prohibido'}</div><div class="cell-tag">Toca: editar</div>`;
-        } else if (cell.room) {
-          div.innerHTML = `<div class="cell-icon">${getRoomIcon(cell.room)}</div><div class="cell-name">${cell.room}</div><div class="cell-tag">Toca: aplicar</div>`;
-        } else {
-          div.innerHTML = `<div class="cell-icon">➕</div><div class="cell-name">Vacío</div><div class="cell-tag">Toca: poner</div>`;
-        }
-        div.onclick = () => handleParentCellTap(idx);
+        div.className = 'space-card' + (s.forbidden ? ' forbidden' : '');
+        div.innerHTML = `
+          <div class="space-title">${idx + 1}. ${s.icon} ${s.name}</div>
+          <div class="space-meta">${s.forbidden ? '⛔ Prohibida' : 'Permitida'}</div>
+        `;
+        div.onclick = () => handleParentSpaceTap(idx);
         grid.appendChild(div);
       });
     }
 
     function renderPlayView() {
       const isPro = state.plan === 'pro';
+      const house = getActiveHouse();
       const player = getActivePlayer();
 
-      document.getElementById('multiplayerPlayCard').classList.toggle('hidden', !isPro);
+      document.getElementById('proHousesPlayCard').classList.toggle('hidden', !isPro);
+      document.getElementById('proPlayersPlayCard').classList.toggle('hidden', !isPro);
       document.getElementById('pirateProTag').classList.toggle('hidden', !isPro);
       document.getElementById('sharedPrizeText').textContent = state.sharedPrize;
+      document.getElementById('playHouseNameLabel').textContent = house.name;
       document.getElementById('ageModeBadge').textContent =
         state.ageGroup === '5-7' ? 'Edad: 5–7 años' : 'Edad: 8–12 años';
 
+      const housePills = document.getElementById('playHousePills');
+      housePills.innerHTML = '';
+      state.houses.forEach((h) => {
+        const btn = document.createElement('button');
+        btn.className = 'pill-btn house-pill' + (h.id === house.id ? ' active' : '');
+        btn.textContent = `🏠 ${h.name}`;
+        btn.onclick = () => selectHouse(h.id);
+        housePills.appendChild(btn);
+      });
+
       const pillsContainer = document.getElementById('playPlayerPills');
       pillsContainer.innerHTML = '';
-      state.players.forEach((p) => {
+      house.players.forEach((p) => {
         const btn = document.createElement('button');
-        btn.className = 'player-pill' + (p.id === player.id ? ' active' : '');
+        btn.className = 'pill-btn' + (p.id === player.id ? ' active' : '');
         btn.textContent = `${p.name} (${Math.min(p.currentIndex + 1, p.clues.length)}/${p.clues.length})`;
         btn.onclick = () => selectPlayer(p.id);
         pillsContainer.appendChild(btn);
@@ -1286,17 +1297,17 @@
       if (!clue) {
         badge.textContent = 'Sin pistas';
         roomTitle.textContent = '📍 Agrega pistas en 🔒 Papás';
-        clueText.textContent = 'Aún no hay pistas configuradas para este jugador.';
+        clueText.textContent = 'Aún no hay pistas configuradas para este jugador en esta casa.';
         mediaDiv.innerHTML = '';
         voiceBox.classList.add('hidden');
         challengeSelect.innerHTML = '';
         challengeTextEl.textContent = '';
-        renderPlayTopdown('');
+        renderPlaySpaces('');
         return;
       }
 
-      badge.textContent = `${player.name} · Pista ${player.currentIndex + 1} de ${player.clues.length}`;
-      roomTitle.textContent = `📍 Espacio: ${getRoomIcon(clue.room)} ${clue.room}`;
+      badge.textContent = `${isPro ? house.name + ' · ' : ''}${player.name} · Pista ${player.currentIndex + 1} de ${player.clues.length}`;
+      roomTitle.textContent = `📍 Espacio: ${getSpaceIcon(clue.room)} ${clue.room}`;
       clueText.textContent = clue.text;
 
       mediaDiv.innerHTML = '';
@@ -1332,29 +1343,45 @@
         player.currentIndex
       );
 
-      renderPlayTopdown(clue.room);
+      renderPlaySpaces(clue.room);
     }
 
     function renderParentView() {
       const isPro = state.plan === 'pro';
+      const house = getActiveHouse();
+      const player = getActivePlayer();
+
       document.getElementById('planSelect').value = state.plan;
       document.getElementById('ageGroupSelect').value = state.ageGroup;
       document.getElementById('sharedPrizeInput').value = state.sharedPrize;
+      document.getElementById('proHousesSection').classList.toggle('hidden', !isPro);
       document.getElementById('proPlayersSection').classList.toggle('hidden', !isPro);
+      document.getElementById('parentHouseNameLabel').textContent = house.name;
+
+      const housePills = document.getElementById('parentHousePills');
+      housePills.innerHTML = '';
+      state.houses.forEach((h) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill-btn house-pill' + (h.id === house.id ? ' active' : '');
+        btn.textContent = `🏠 ${h.name}`;
+        btn.onclick = () => selectHouse(h.id);
+        housePills.appendChild(btn);
+      });
 
       const parentPills = document.getElementById('parentPlayerPills');
       parentPills.innerHTML = '';
-      state.players.forEach((p) => {
+      house.players.forEach((p) => {
         const btn = document.createElement('button');
-        btn.className = 'player-pill' + (p.id === getActivePlayer().id ? ' active' : '');
+        btn.type = 'button';
+        btn.className = 'pill-btn' + (p.id === player.id ? ' active' : '');
         btn.textContent = p.name;
         btn.onclick = () => selectPlayer(p.id);
         parentPills.appendChild(btn);
       });
 
       renderRoomSelect();
-      renderBrushPills();
-      renderParentTopdown();
+      renderParentSpaces();
 
       const dropdown = document.getElementById('challengeDropdown');
       const currentSelected = dropdown.value || 'auto';
@@ -1370,12 +1397,11 @@
 
       renderVoicePreview();
 
-      const player = getActivePlayer();
       const listContainer = document.getElementById('cluesList');
       listContainer.innerHTML = '';
 
       if (!player.clues.length) {
-        listContainer.innerHTML = '<div class="small">No hay pistas guardadas para este jugador.</div>';
+        listContainer.innerHTML = '<div class="small">No hay pistas guardadas para este jugador en esta casa.</div>';
         return;
       }
 
@@ -1386,10 +1412,10 @@
         const voiceBadge = c.voiceData ? ' · 🎤 Con mensaje de voz' : '';
         div.innerHTML = `
           <div class="clue-item-header">
-            <span>#${idx + 1} · 📍 ${getRoomIcon(c.room)} ${c.room} (${isPro ? player.name : 'Modo Gratis'})${voiceBadge}</span>
+            <span>#${idx + 1} · 📍 ${getSpaceIcon(c.room)} ${c.room} (${isPro ? house.name + ' · ' + player.name : 'Modo Gratis'})${voiceBadge}</span>
             <div style="display:flex; gap:6px;">
-              <button class="btn-outline" onclick="editClue('${c.id}')">✏️ Editar</button>
-              <button class="btn-danger" onclick="deleteClue('${c.id}')">🗑️</button>
+              <button type="button" class="btn-outline" onclick="editClue('${c.id}')">✏️ Editar</button>
+              <button type="button" class="btn-danger" onclick="deleteClue('${c.id}')">🗑️</button>
             </div>
           </div>
           <div style="margin-top:6px;">${c.text}</div>
@@ -1405,7 +1431,7 @@
       badge.textContent = isPro ? 'PLAN PRO' : 'PLAN GRATIS';
       badge.className = 'badge ' + (isPro ? 'pro' : 'free');
       document.getElementById('headerSubtitle').textContent = isPro
-        ? 'Modo Pro: múltiples jugadores hacia un mismo tesoro'
+        ? 'Modo Pro: varias casas y jugadores hacia un mismo tesoro'
         : 'Modo Gratis: aventura en casa y patio';
 
       renderPlayView();
