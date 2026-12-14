@@ -2,1506 +2,1052 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BuscaTesoro en Casa</title>
-
-  <!-- Configuración PWA -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#FF6B35" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="BuscaTesoro" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-
   <style>
     :root {
       --bg: #FFFBF2;
       --card: #FFFFFF;
       --primary: #FF6B35;
       --secondary: #2EC4B6;
-      --danger: #E63946;
-      --text: #1E293B;
-      --muted: #64748B;
-      --border: #E2E8F0;
-      --shadow: 0 8px 24px rgba(30, 41, 59, 0.08);
-      --radius: 20px;
+      --accent: #FFD166;
+      --danger: #EF476F;
+      --success: #1B998B;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 48px;
     }
-
     header {
-      background: linear-gradient(135deg, #FF6B35, #FF8E53);
-      color: white;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      background: linear-gradient(135deg, #FF6B35, #FF9F1C);
+      color: #fff;
+      padding: 16px 20px;
       position: sticky;
       top: 0;
-      z-index: 40;
-      box-shadow: 0 4px 14px rgba(255, 107, 53, 0.25);
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08);
     }
-
-    .brand {
+    .header-row {
+      max-width: 900px;
+      margin: 0 auto;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 1.1rem;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-
-    .mode-switch {
+    h1 { margin: 0; font-size: 1.35rem; }
+    .subtitle { font-size: 0.85rem; opacity: 0.95; margin-top: 2px; }
+    .tabs {
       display: flex;
-      background: rgba(255, 255, 255, 0.22);
-      padding: 4px;
-      border-radius: 999px;
-      gap: 4px;
+      gap: 8px;
+      max-width: 900px;
+      margin: 12px auto 0;
     }
-
-    .mode-btn {
+    .tab-btn {
+      flex: 1;
       border: none;
-      background: transparent;
-      color: white;
-      padding: 7px 12px;
-      border-radius: 999px;
+      padding: 10px 14px;
+      border-radius: 12px;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.95rem;
       cursor: pointer;
+      background: rgba(255,255,255,0.22);
+      color: #fff;
     }
-
-    .mode-btn.active {
-      background: white;
+    .tab-btn.active {
+      background: #fff;
       color: var(--primary);
     }
-
     main {
-      max-width: 660px;
-      margin: 0 auto;
-      padding: 16px;
+      max-width: 900px;
+      margin: 18px auto;
+      padding: 0 16px;
     }
-
     .card {
       background: var(--card);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
       border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.04);
     }
-
-    h2, h3 {
-      margin: 0 0 10px 0;
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
     }
-
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
       background: #FFF0E8;
       color: var(--primary);
-      font-weight: 700;
-      font-size: 0.8rem;
-      padding: 5px 11px;
-      border-radius: 999px;
     }
-
-    /* Mascota guía */
-    .mascot-container {
-      position: relative;
-      text-align: center;
-      margin: 10px 0;
+    .badge.pro {
+      background: #EEF2FF;
+      color: #4338CA;
     }
-
-    .mascot-avatar {
-      font-size: 3.2rem;
+    .badge.free {
+      background: #ECFDF5;
+      color: #047857;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    label {
       display: block;
-      transition: transform 0.3s ease;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #374151;
     }
-
-    .mascot-avatar.idle {
-      animation: float 3s infinite ease-in-out;
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
     }
-
-    .mascot-avatar.happy {
-      transform: scale(1.15) rotate(10deg);
-    }
-
-    .mascot-avatar.cold {
-      filter: grayscale(0.6) brightness(0.8);
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    .mascot-dialogue {
-      background: #FFFDF9;
-      border: 1.5px solid var(--primary);
+    textarea { min-height: 76px; resize: vertical; }
+    button {
+      border: none;
       border-radius: 12px;
       padding: 10px 14px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #1E293B;
-      margin-top: 8px;
-      display: inline-block;
-      max-width: 100%;
-    }
-
-    .pro-badge {
-      background: linear-gradient(135deg, #FFB703, #FB8500);
-      color: #1E293B;
-      font-weight: 900;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      margin-top: 4px;
-      display: inline-block;
-    }
-
-    /* Plano Aéreo */
-    .blueprint-wrapper {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #DDF0D8;
-      background-image:
-        radial-gradient(#B6D9AE 1.2px, transparent 1.2px),
-        linear-gradient(to right, rgba(46, 125, 50, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(46, 125, 50, 0.08) 1px, transparent 1px);
-      background-size: 22px 22px, 10% 10%, 10% 10%;
-      border: 4px solid #334155;
-      border-radius: 18px;
-      overflow: hidden;
-      user-select: none;
-      touch-action: none;
-    }
-
-    .zone-box {
-      position: absolute;
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .zone-box.indoor {
-      background: #FFFDF9;
-      border: 3px solid #334155;
-      color: #1E293B;
-    }
-
-    .zone-box.outdoor {
-      background: rgba(187, 247, 208, 0.72);
-      border: 2.5px dashed #15803D;
-      color: #14532D;
-    }
-
-    .zone-box.patio-hard {
-      background: #F1F5F9;
-      border: 2.5px dashed #64748B;
-      color: #334155;
-    }
-
-    .zone-box.restricted {
-      background: repeating-linear-gradient(
-        45deg,
-        #FEE2E2,
-        #FEE2E2 8px,
-        #FECACA 8px,
-        #FECACA 16px
-      ) !important;
-      border: 3px solid var(--danger) !important;
-      color: #991B1B !important;
-    }
-
-    .zone-box.selected-zone {
-      outline: 3px solid var(--primary);
-      z-index: 6;
-    }
-
-    .resize-handle {
-      position: absolute;
-      right: -2px;
-      bottom: -2px;
-      width: 20px;
-      height: 20px;
-      background: var(--primary);
-      color: white;
-      border-radius: 6px 0 6px 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.7rem;
-      cursor: nwse-resize;
-      z-index: 9;
-    }
-
-    .map-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 8;
-    }
-
-    .pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 0.85rem;
-      color: white;
-      border: 3px solid white;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
-      z-index: 12;
-      pointer-events: none;
-    }
-
-    .pin-done { background: #16A34A; }
-    .pin-active {
-      background: var(--primary);
-      width: 40px;
-      height: 40px;
-      font-size: 1rem;
-      z-index: 14;
-    }
-    .pin-locked { background: #94A3B8; }
-    .pin-treasure {
-      background: #F59E0B;
-      color: #1E293B;
-      font-size: 1.05rem;
-      z-index: 15;
-    }
-    .pin-player {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      background: #2563EB;
-      color: white;
-      border: 2.5px solid white;
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      z-index: 16;
-      pointer-events: none;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 11px 14px;
       font-weight: 700;
       font-size: 0.92rem;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
     }
-
-    .btn:active { transform: scale(0.98); }
-
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-      width: 100%;
-    }
-
-    .btn-secondary {
-      background: var(--secondary);
-      color: white;
-    }
-
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-warning { background: var(--accent); color: #1F2937; }
+    .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline {
-      background: #F8FAFC;
+      background: #fff;
       color: var(--text);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
     }
-
-    .btn-danger {
-      background: #FEE2E2;
-      color: var(--danger);
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
     }
-
-    .btn-sm {
-      padding: 7px 11px;
-      font-size: 0.8rem;
-      border-radius: 10px;
-    }
-
-    input[type="text"], select, textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      font-size: 0.92rem;
-      margin-top: 4px;
-      background: #FFFFFF;
-    }
-
-    .clue-hero {
-      background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+    .pirate-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #FFF7ED, #FEF3C7);
       border: 2px solid #FDBA74;
-      border-radius: 18px;
-      padding: 15px;
+      border-radius: 16px;
+      padding: 12px 14px;
       margin-bottom: 14px;
     }
-
-    .clue-text {
-      font-size: 1.12rem;
-      font-weight: 700;
-      line-height: 1.4;
-      margin: 10px 0;
+    .pirate-svg-wrap {
+      flex: 0 0 auto;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      user-select: none;
     }
-
+    .pirate-svg-wrap:active {
+      transform: scale(0.94) rotate(-3deg);
+    }
+    .pirate-speech-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #9A3412;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pirate-speech-text {
+      margin-top: 4px;
+      font-size: 0.95rem;
+      color: #1F2937;
+    }
+    .clue-box {
+      background: #FFF7ED;
+      border: 2px dashed #FF9F1C;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
     .challenge-box {
-      background: #F0FDF4;
-      border: 1.5px solid #BBF7D0;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
       border-radius: 12px;
-      padding: 10px;
-      margin-top: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #14532D;
-    }
-
-    .polaroid {
-      background: white;
-      padding: 8px 8px 12px 8px;
-      border-radius: 14px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-      margin-top: 10px;
-      text-align: center;
-      cursor: zoom-in;
-    }
-
-    .polaroid img {
-      width: 100%;
-      max-height: 200px;
-      object-fit: cover;
-      border-radius: 10px;
-      display: block;
-    }
-
-    .radar-card {
-      margin-top: 10px;
       padding: 12px;
-      border-radius: 14px;
-      background: #F8FAFC;
-      border: 1.5px solid var(--border);
+      margin-top: 12px;
     }
-
     .radar-meter {
-      width: 100%;
-      height: 12px;
-      background: #E2E8F0;
+      height: 16px;
+      background: #E5E7EB;
       border-radius: 999px;
       overflow: hidden;
       margin: 8px 0;
     }
-
     .radar-fill {
       height: 100%;
-      width: 15%;
-      background: #38BDF8;
+      width: 20%;
+      background: #3B82F6;
       transition: width 0.25s ease, background-color 0.25s ease;
     }
-
-    .pill-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
+    .clue-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
       margin-bottom: 10px;
+      background: #FAFAFA;
     }
-
-    .pill-tab {
-      border: 1.5px solid var(--border);
-      background: white;
+    .clue-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 700;
+    }
+    .small { font-size: 0.84rem; color: var(--muted); }
+    .hidden { display: none; }
+    .media-preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 12px;
+      margin-top: 8px;
+      display: block;
+    }
+    .player-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .player-pill {
       padding: 7px 12px;
       border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
       font-weight: 700;
-      font-size: 0.8rem;
-      white-space: nowrap;
+      font-size: 0.85rem;
       cursor: pointer;
     }
-
-    .pill-tab.active {
-      background: var(--primary);
-      color: white;
-      border-color: var(--primary);
+    .player-pill.active {
+      background: #4338CA;
+      color: #fff;
+      border-color: #4338CA;
     }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    .prize-banner {
+      background: linear-gradient(135deg, #FEF9C3, #FDE68A);
+      border: 2px solid #F59E0B;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
     }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 100;
-    }
-
-    .modal.open { display: flex; }
-
-    .modal-box {
-      background: white;
-      border-radius: 22px;
-      padding: 20px;
-      max-width: 440px;
-      width: 100%;
-      text-align: center;
-    }
-
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-
-<header>
-  <div class="brand">🗺️ BuscaTesoro</div>
-  <div class="mode-switch">
-    <button id="btnModeKids" class="mode-btn active" onclick="switchMode('kids')">🧒 Jugar</button>
-    <button id="btnModeParents" class="mode-btn" onclick="openParentGate()">🔒 Papás</button>
-  </div>
-</header>
-
-<main>
-  <!-- MODO NIÑOS -->
-  <section id="kidsView">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span class="badge" id="missionProgressBadge">Pista 1 de 3</span>
-        <span style="font-weight:800; font-size:0.86rem; color:var(--primary);" id="treasureGoalLabel">🎁 Premio</span>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>🏴‍☠️ BuscaTesoro en Casa</h1>
+        <div class="subtitle" id="headerSubtitle">Aventura pirata en casa y patio</div>
       </div>
-
-      <!-- MASCOTA GUÍA -->
-      <div id="mascotBox" class="mascot-container">
-        <span id="mascotAvatar" class="mascot-avatar idle">🧭</span>
-        <div id="mascotDialogue" class="mascot-dialogue">¡A buscar el tesoro!</div>
-        <br>
-        <span id="proBadge" class="pro-badge" style="display: none;">PRO</span>
-      </div>
-
-      <div class="clue-hero">
-        <div style="font-size:0.82rem; font-weight:800; color:#C2410C;" id="clueZoneHint">📍 Zona objetivo</div>
-        <div class="clue-text" id="clueTextDisplay">Cargando pista...</div>
-
-        <div id="challengeBox" class="challenge-box hidden">
-          🎯 Reto activo: <span id="challengeText">...</span>
-        </div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <button id="btnPlayVoice" class="btn btn-secondary btn-sm hidden" onclick="playClueVoice()">🎙️ Escuchar voz</button>
-          <button class="btn btn-outline btn-sm" onclick="speakClueTTS()">🔊 Leer en voz alta</button>
-        </div>
-
-        <div id="kidPhotoBox" class="polaroid hidden" onclick="openPhotoModal()">
-          <img id="kidPhotoImg" src="" alt="Foto pista" />
-          <div style="font-size:0.76rem; font-weight:700; color:var(--muted); margin-top:6px;">🔍 Toca para agrandar</div>
-        </div>
-      </div>
-
-      <button class="btn btn-primary" id="btnNextStep" onclick="completeCurrentStep()">
-        ✅ ¡Ya llegué aquí! Siguiente pista
-      </button>
+      <span class="badge free" id="planHeaderBadge">PLAN GRATIS</span>
     </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3>🏠 Plano Aéreo</h3>
-        <button id="btnSoundToggle" class="btn btn-outline btn-sm" onclick="toggleSound()">🔊 Sonido ON</button>
-      </div>
-
-      <div id="kidsBlueprint" class="blueprint-wrapper"></div>
-
-      <div class="radar-card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong id="radarTitle">📡 Radar de cercanía</strong>
-          <span id="radarBadge" class="badge">Sin marcar</span>
-        </div>
-        <div class="radar-meter">
-          <div id="radarFill" class="radar-fill"></div>
-        </div>
-        <div id="radarFeedback" style="font-size:0.86rem; font-weight:700; color:var(--text);">
-          Toca la habitación o zona del patio donde estás parado.
-        </div>
-      </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPlay" onclick="switchTab('play')">🧒 Jugar</button>
+      <button class="tab-btn" id="tabParent" onclick="switchTab('parent')">🔒 Papás</button>
     </div>
-  </section>
+  </header>
 
-  <!-- MODO PAPÁS -->
-  <section id="parentsView" class="hidden">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h3 style="margin:0;">Plan y Plano Aéreo</h3>
-        <button id="btnProToggle" class="btn btn-outline btn-sm" onclick="toggleProMode()">Modo Probando: Gratis (Cambiar a Pro)</button>
+  <main>
+    <!-- VISTA JUGAR -->
+    <section id="playView">
+      <div class="card" id="multiplayerPlayCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>👥 Exploradores en misión</strong>
+          <span class="badge pro" id="multiplayerModeTag">MODO PRO: MISMO TESORO FINAL</span>
+        </div>
+        <div class="small" style="margin-top:4px;">
+          Cada jugador sigue sus propias pistas, pero todos llegan al mismo cofre/premio final.
+        </div>
+        <div class="player-pills" id="playPlayerPills" style="margin-top:10px;"></div>
       </div>
 
-      <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-        <label>
-          <input type="radio" name="ageGroup" value="kids" checked onchange="appConfig.ageGroup = this.value"> Peques (5-7 años)
-        </label>
-        <label>
-          <input type="radio" name="ageGroup" value="older" onchange="appConfig.ageGroup = this.value"> Grandes (8-12 años)
-        </label>
+      <div class="prize-banner">
+        <strong>🏆 Premio final común:</strong> <span id="sharedPrizeText">El gran cofre pirata del patio</span>
       </div>
 
-      <div style="margin-bottom:10px;">
-        <label style="font-size:0.82rem; font-weight:700;">Plano guardado:</label>
-        <select id="savedMapsSelect" onchange="switchSavedMap(this.value)">
-          <option value="map_home">Casa y Patio (Principal)</option>
-          <option value="map_quincho">Quincho y Jardín (Pro)</option>
-        </select>
-      </div>
-
-      <div class="pill-tabs" id="editorSubTabs">
-        <button class="pill-tab active" onclick="setEditorSubTab('spaces', this)">📐 Editar Espacios</button>
-        <button class="pill-tab" onclick="setEditorSubTab('markers', this)">🚩 Ubicar Pistas y Tesoro</button>
-      </div>
-
-      <div id="markersBar" class="pill-tabs hidden"></div>
-
-      <div id="parentsBlueprint" class="blueprint-wrapper" onclick="handleParentMapClick(event)"></div>
-
-      <div id="spacesControls" style="margin-top:10px;">
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-          <button class="btn btn-outline btn-sm" onclick="addZone('indoor')">+ Habitación</button>
-          <button class="btn btn-outline btn-sm" onclick="addZone('outdoor')">+ Patio / Pasto</button>
-          <button class="btn btn-outline btn-sm" onclick="addZone('patio-hard')">+ Terraza / Quincho</button>
-          <button class="btn btn-outline btn-sm" onclick="resetDefaultLayout()">↺ Plantilla</button>
+      <div class="card">
+        <div class="pirate-box">
+          <div class="pirate-svg-wrap" onclick="interactWithPirate()" title="Toca al capitán pirata">
+            <svg id="pirateSvg" width="84" height="84" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sombrero pirata -->
+              <path d="M14 34C28 24 68 24 82 34L72 18C58 23 38 23 24 18L14 34Z" fill="#1F2937" stroke="#111827" stroke-width="2.5"/>
+              <rect x="10" y="32" width="76" height="8" rx="4" fill="#111827"/>
+              <!-- Calavera del sombrero -->
+              <circle cx="48" cy="27" r="5.5" fill="#F9FAFB"/>
+              <rect x="45.5" y="31" width="5" height="3" rx="1" fill="#F9FAFB"/>
+              <circle cx="46.2" cy="26.5" r="1.1" fill="#111827"/>
+              <circle cx="49.8" cy="26.5" r="1.1" fill="#111827"/>
+              <!-- Cara -->
+              <circle cx="48" cy="54" r="18" fill="#FCD34D" stroke="#92400E" stroke-width="2.5"/>
+              <!-- Parche pirata -->
+              <circle cx="55" cy="51" r="4.5" fill="#111827"/>
+              <line x1="34" y1="46" x2="68" y2="54" stroke="#111827" stroke-width="2.2"/>
+              <!-- Ojo izquierdo -->
+              <circle cx="41" cy="51" r="2.2" fill="#1F2937"/>
+              <!-- Boca reactiva -->
+              <path id="pirateMouth" d="M40 61Q48 67 56 61" stroke="#7C2D12" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+              <!-- Pañuelo / cuerpo -->
+              <path d="M26 86C28 74 37 70 48 70C59 70 68 74 70 86" fill="#EF4444" stroke="#991B1B" stroke-width="2.5"/>
+              <circle cx="48" cy="77" r="3" fill="#FDE047"/>
+            </svg>
+          </div>
+          <div>
+            <div class="pirate-speech-title">
+              <span>Capitán Barnaby</span>
+              <span class="badge pro" id="pirateProTag">PRO</span>
+              <span class="small">(Tócalo para hablar)</span>
+            </div>
+            <div class="pirate-speech-text" id="pirateSpeech">
+              ¡Arrr, grumete! Tócame o usa el radar para seguir la pista.
+            </div>
+          </div>
         </div>
 
-        <div id="selectedZoneEditor" style="background:#F8FAFC; padding:10px; border-radius:14px; border:1px solid var(--border);">
-          <div style="font-size:0.8rem; color:var(--muted);">Toca un espacio en el plano para moverlo, estirarlo desde ↘ o editarlo.</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <span class="badge" id="clueCounterBadge">Pista 1 de 1</span>
+          <span class="small" id="ageModeBadge">Edad: 5–7 años</span>
+        </div>
+
+        <div class="clue-box">
+          <div style="font-weight:800; font-size:1.05rem;" id="activeRoomTitle">📍 Espacio: Living</div>
+          <p style="margin:8px 0 0; font-size:1rem; line-height:1.45;" id="activeClueText">
+            Busca cerca del sofá o bajo un cojín.
+          </p>
+          <div id="activeClueMedia"></div>
+
+          <div class="challenge-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>🎯 Reto activo:</strong>
+              <select id="playChallengeSelect" onchange="selectPlayChallenge(this.value)" style="max-width:340px;"></select>
+            </div>
+            <div style="margin-top:8px; font-weight:600;" id="activeChallengeText"></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>📡 Radar de búsqueda</strong>
+            <span class="badge" id="radarStatusLabel">Frío ❄️</span>
+          </div>
+          <div class="radar-meter">
+            <div class="radar-fill" id="radarFill"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-outline" onclick="setRadar('cold')">❄️ Frío</button>
+            <button class="btn-outline" onclick="setRadar('warm')">🌤️ Tibio</button>
+            <button class="btn-outline" onclick="setRadar('hot')">🔥 Caliente</button>
+            <button class="btn-outline" onclick="setRadar('danger')">⛔ Zona prohibida</button>
+            <button class="btn-secondary" onclick="playRadarTone()">🔊 Sonido radar</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button class="btn-primary" onclick="nextClue()">✅ ¡Ya llegué aquí! Siguiente pista</button>
+          <button class="btn-warning" onclick="resetProgress()">🔄 Reiniciar misión</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <h3>Premio / Tesoro</h3>
-      <input type="text" id="treasureNameInput" placeholder="Ej: Peluche favorito, Auto rojo..." />
-    </div>
+    <!-- VISTA PAPÁS -->
+    <section id="parentView" class="hidden">
+      <div class="card">
+        <h2>⚙️ Plan, edad y premio común</h2>
+        <div class="grid-2">
+          <div>
+            <label for="planSelect">Plan activo (simulador)</label>
+            <select id="planSelect" onchange="changePlan(this.value)">
+              <option value="free">Gratis (1 jugador, hasta 5 pistas)</option>
+              <option value="pro">Pro (Varios jugadores con rutas distintas al mismo premio)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ageGroupSelect">Tramo de edad</label>
+            <select id="ageGroupSelect" onchange="changeAgeGroup(this.value)">
+              <option value="5-7">Peques (5–7 años)</option>
+              <option value="8-12">Grandes (8–12 años)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="sharedPrizeInput">Premio final común (todos los jugadores llegan aquí)</label>
+          <input id="sharedPrizeInput" type="text" oninput="updateSharedPrize(this.value)" placeholder="Ej: Cofre pirata con sorpresas en el patio" />
+        </div>
 
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="margin:0;">Pistas de la Misión</h3>
-        <button class="btn btn-outline btn-sm" onclick="addClue()">+ Pista</button>
+        <div id="proPlayersSection" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <label>Jugadores en modo Pro (cada uno tiene su propia lista de pistas)</label>
+          <div class="player-pills" id="parentPlayerPills"></div>
+          <div class="grid-2">
+            <div>
+              <label for="newPlayerNameInput">Nombre nuevo jugador</label>
+              <input id="newPlayerNameInput" type="text" placeholder="Ej: Sofía" />
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px;">
+              <button class="btn-secondary" onclick="addPlayer()">➕ Agregar jugador</button>
+              <button class="btn-outline" onclick="removeCurrentPlayer()">🗑️ Quitar actual</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div id="cluesEditorContainer"></div>
-    </div>
 
-    <button class="btn btn-primary" onclick="saveMission()">
-      💾 Guardar Misión y Jugar
-    </button>
-  </section>
-</main>
+      <div class="card">
+        <h2 id="editorHeading">➕ Nueva pista</h2>
+        <div class="grid-2">
+          <div>
+            <label for="roomSelect">Espacio de la casa</label>
+            <select id="roomSelect">
+              <option value="Living">🛋️ Living</option>
+              <option value="Cocina">🍽️ Cocina</option>
+              <option value="Baño">🛁 Baño</option>
+              <option value="Dormitorio">🛏️ Dormitorio</option>
+              <option value="Patio">🌿 Patio</option>
+              <option value="Quincho / Loggia">🔥 Quincho / Loggia</option>
+              <option value="Pasillo">🚪 Pasillo</option>
+              <option value="Entrada">🏡 Entrada</option>
+            </select>
+          </div>
+          <div>
+            <label for="challengeDropdown">Lista desplegable de retos (según edad)</label>
+            <select id="challengeDropdown" onchange="onChallengeDropdownChange()"></select>
+          </div>
+        </div>
 
-<!-- MODALES -->
-<div id="parentGateModal" class="modal">
-  <div class="modal-box">
-    <h3>🔒 Control Parental</h3>
-    <p style="color:var(--muted); font-size:0.9rem;">Resuelve esta suma para entrar:</p>
-    <div id="mathQuestion" style="font-size:1.5rem; font-weight:900; margin:12px 0;"></div>
-    <input type="number" id="mathAnswerInput" placeholder="Respuesta" style="text-align:center; font-size:1.2rem;" />
-    <div class="grid-2" style="margin-top:14px;">
-      <button class="btn btn-outline" onclick="closeModal('parentGateModal')">Cancelar</button>
-      <button class="btn btn-primary" onclick="verifyParentGate()">Entrar</button>
-    </div>
-  </div>
-</div>
+        <div style="margin-top:12px;">
+          <label for="clueTextInput">Texto de la pista</label>
+          <textarea id="clueTextInput" placeholder="Ej: Mira detrás de la toalla o junto al lavamanos..."></textarea>
+        </div>
 
-<div id="photoZoomModal" class="modal" onclick="closeModal('photoZoomModal')">
-  <div class="modal-box" style="padding:12px;">
-    <img id="zoomedImg" src="" style="width:100%; border-radius:14px; display:block;" />
-    <button class="btn btn-primary" style="margin-top:10px;">Cerrar</button>
-  </div>
-</div>
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="photoInput">Foto de apoyo (opcional)</label>
+            <input id="photoInput" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
+            <img id="photoPreview" class="media-preview hidden" alt="Vista previa" />
+          </div>
+          <div>
+            <label for="audioInput">Audio de pista (opcional)</label>
+            <input id="audioInput" type="file" accept="audio/*" onchange="handleAudioUpload(event)" />
+            <audio id="audioPreview" controls class="hidden" style="width:100%; margin-top:8px;"></audio>
+          </div>
+        </div>
 
-<div id="victoryModal" class="modal">
-  <div class="modal-box">
-    <div style="font-size:3.2rem;">🏆🎉</div>
-    <h2>¡Tesoro Encontrado!</h2>
-    <p id="victoryMessage" style="font-size:1.05rem; font-weight:700; color:var(--primary);"></p>
-    <button class="btn btn-primary" onclick="restartMission()">🔄 Jugar de nuevo</button>
-  </div>
-</div>
+        <div class="btn-row">
+          <button class="btn-primary" id="saveClueBtn" onclick="saveClue()">💾 Guardar pista</button>
+          <button class="btn-outline hidden" id="cancelEditBtn" onclick="cancelEdit()">Cancelar edición</button>
+        </div>
+      </div>
 
-<script>
-  const appConfig = {
-    isPro: false,
-    ageGroup: 'kids'
-  };
+      <div class="card">
+        <h2>📋 Pistas configuradas</h2>
+        <div id="cluesList"></div>
+      </div>
+    </section>
+  </main>
 
-  const DEFAULT_ZONES = [
-    { id: 'z1', name: 'Patio / Pasto', icon: '🌳', type: 'outdoor', x: 2, y: 2, w: 62, h: 34, restricted: false },
-    { id: 'z2', name: 'Quincho / Terraza', icon: '🔥', type: 'patio-hard', x: 66, y: 2, w: 32, h: 34, restricted: false },
-    { id: 'z3', name: 'Pasillo / Logia', icon: '🧺', type: 'patio-hard', x: 2, y: 38, w: 18, h: 60, restricted: false },
-    { id: 'z4', name: 'Dormitorio 1', icon: '🛏️', type: 'indoor', x: 22, y: 38, w: 36, h: 28, restricted: false },
-    { id: 'z5', name: 'Dormitorio 2', icon: '🧸', type: 'indoor', x: 60, y: 38, w: 38, h: 28, restricted: false },
-    { id: 'z6', name: 'Cocina', icon: '🍳', type: 'indoor', x: 22, y: 68, w: 26, h: 30, restricted: true },
-    { id: 'z7', name: 'Living Comedor', icon: '🛋️', type: 'indoor', x: 50, y: 68, w: 48, h: 30, restricted: false }
-  ];
+  <script>
+    const STORAGE_KEY = 'buscatesoro_state_v3';
 
-  const ZONE_SUGGESTIONS = {
-    'Patio / Pasto': 'Busca al aire libre cerca del pasto o las plantas del patio.',
-    'Quincho / Terraza': 'Revisa en la zona de terraza o quincho sin tocar nada caliente.',
-    'Pasillo / Logia': 'Mira a lo largo del pasillo o cerca de la logia.',
-    'Dormitorio 1': 'Revisa en el dormitorio principal, cerca de la cama o el clóset.',
-    'Dormitorio 2': 'Busca en la habitación de juegos o cerca de los juguetes.',
-    'Cocina': '¡Cuidado! Recuerda pedir ayuda o mirar solo en zonas permitidas.',
-    'Living Comedor': 'Empieza mirando alrededor del sofá o la mesa del living.'
-  };
+    const CHALLENGES_BY_AGE = {
+      '5-7': [
+        { id: 'auto', label: '🎲 Aleatorio para 5–7 años', text: '' },
+        { id: 'jump5', label: '🦘 Dar 5 saltos como rana', text: 'Da 5 saltos como rana antes de abrir el escondite.' },
+        { id: 'clap3', label: '👏 Aplaudir 3 veces y girar', text: 'Aplaude 3 veces y gira una vuelta completa.' },
+        { id: 'animal', label: '🐾 Imitar un animal marino o pirata', text: 'Imita a un cangrejo o a un loro durante 5 segundos.' },
+        { id: 'color', label: '🎨 Tocar algo de color azul', text: 'Toca algo de color azul cerca de este lugar antes de seguir.' },
+        { id: 'tiptoe', label: '🤫 Caminar en puntitas', text: 'Avanza en puntitas como un pirata sigiloso.' }
+      ],
+      '8-12': [
+        { id: 'auto', label: '🎲 Aleatorio para 8–12 años', text: '' },
+        { id: 'riddle1', label: '🧩 Acertijo del agua y espejo', text: 'Acertijo: Tengo agua pero no bebo, tengo espejo pero no me peino. ¿Qué espacio es? (Resuélvelo y busca).' },
+        { id: 'riddle2', label: '🧩 Acertijo de las llaves/puertas', text: 'Acertijo: Tengo dientes pero no como, y abro caminos sin caminar. ¿Qué soy?' },
+        { id: 'riddle3', label: '🧩 Acertijo del tiempo/reloj', text: 'Acertijo: Camino sin piernas y aviso sin voz. ¿Qué es?' },
+        { id: 'speed10', label: '⏱️ Reto exprés de 10 segundos', text: 'Nombra 3 objetos de este espacio en menos de 10 segundos.' },
+        { id: 'code3', label: '🔐 Código de 3 pasos', text: 'Da 2 pasos adelante, 1 atrás y di "¡Tesoro a la vista!" para desbloquear.' }
+      ]
+    };
 
-  let appData = {
-    isPro: false,
-    activeMapId: 'map_home',
-    maps: {
-      map_home: {
-        title: 'Casa y Patio',
-        zones: JSON.parse(JSON.stringify(DEFAULT_ZONES)),
-        treasureName: 'Peluche Explorador 🧸',
-        treasurePos: { x: 82, y: 18 },
-        clues: [
-          { text: 'Empieza buscando donde nos sentamos a descansar en el living.', x: 74, y: 83, photo: null, audio: null },
-          { text: 'Sal al patio y revisa cerca del pasto y los árboles.', x: 32, y: 19, photo: null, audio: null },
-          { text: '¡Último paso! Busca hacia el sector de quincho o terraza.', x: 80, y: 20, photo: null, audio: null }
-        ]
-      },
-      map_quincho: {
-        title: 'Quincho y Jardín',
-        zones: JSON.parse(JSON.stringify(DEFAULT_ZONES)),
-        treasureName: 'Medalla de Oro 🥇',
-        treasurePos: { x: 82, y: 18 },
-        clues: [
-          { text: 'Revisa cerca del quincho o la terraza.', x: 80, y: 18, photo: null, audio: null },
-          { text: 'Camina hacia el patio y mira cerca del pasto.', x: 30, y: 18, photo: null, audio: null }
-        ]
-      }
-    }
-  };
+    const PIRATE_PHRASES = {
+      tap: [
+        '¡Arrr! ¿Listo para revisar cada rincón, incluido el baño y el patio?',
+        '¡Por mil anclas! Cada jugador sigue su ruta, pero todos vamos por el mismo tesoro.',
+        '¡A la carga, grumete! Lee bien la pista y cumple el reto.'
+      ],
+      cold: '❄️ ¡Brisa helada! Estás lejos del escondite, revisa otro sector.',
+      warm: '🌤️ ¡Se siente tibio el viento! Vas por buen camino.',
+      hot: '🔥 ¡Fuego en cubierta! ¡El escondite está muy cerca!',
+      danger: '⛔ ¡Cuidado, zona prohibida! Retrocede y busca por otro lado.'
+    };
 
-  let currentStep = 0;
-  let editorSubTab = 'spaces';
-  let placementTarget = 0;
-  let selectedZoneId = 'z7';
-  let kidPlayerPos = null;
-  let soundEnabled = true;
-  let audioCtx = null;
-  let mathSolution = 0;
-  let mediaRecorder = null;
-  let recordingIndex = null;
-  let audioChunks = [];
-  let dragState = null;
-
-  function updateMascot(status, customText = '') {
-    const avatar = document.getElementById('mascotAvatar');
-    const dialogue = document.getElementById('mascotDialogue');
-    const badge = document.getElementById('proBadge');
-
-    if (!avatar || !dialogue) return;
-
-    avatar.className = 'mascot-avatar';
-    if (badge) badge.style.display = appConfig.isPro ? 'inline-block' : 'none';
-
-    if (status === 'hot') {
-      avatar.classList.add('happy');
-      avatar.textContent = appConfig.isPro ? '🤩' : '🔥';
-      dialogue.textContent = customText || (appConfig.isPro ? '¡Vamos, estamos muy cerca!' : '¡Caliente!');
-    } else if (status === 'cold') {
-      avatar.classList.add('cold');
-      avatar.textContent = appConfig.isPro ? '🥶' : '❄️';
-      dialogue.textContent = customText || (appConfig.isPro ? 'Por ahí no es, revisa otro lado.' : 'Frío...');
-    } else {
-      avatar.classList.add('idle');
-      avatar.textContent = appConfig.isPro ? '🦊' : '🧭';
-      dialogue.textContent = customText || '¡A buscar el tesoro!';
-    }
-  }
-
-  function activateChallenge() {
-    const box = document.getElementById('challengeBox');
-    const txt = document.getElementById('challengeText');
-    if (!box || !txt) return;
-
-    const basicChallenges = [
-      'Haz 5 saltos de rana en el lugar antes de buscar.',
-      'Toca algo de color rojo en la habitación y di su nombre.',
-      'Da 3 aplausos y di en voz alta cuál es tu animal favorito.'
-    ];
-
-    const proOlderChallenges = [
-      'Acertijo: Tengo agujas pero no coso, tengo números pero no cuento. ¿Qué soy? (Respuesta: Un reloj)',
-      'Reto Pro: Encuentra 2 objetos pequeños en esta habitación en 15 segundos.',
-      'Acertijo: Mientras más grande soy, menos se ve. ¿Qué soy? (Respuesta: La oscuridad)'
-    ];
-
-    if (appConfig.isPro && appConfig.ageGroup === 'older') {
-      txt.textContent = proOlderChallenges[Math.floor(Math.random() * proOlderChallenges.length)];
-    } else {
-      txt.textContent = basicChallenges[Math.floor(Math.random() * basicChallenges.length)];
-    }
-    box.classList.remove('hidden');
-  }
-
-  function hideChallenge() {
-    const box = document.getElementById('challengeBox');
-    if (box) box.classList.add('hidden');
-  }
-
-  function getCurrentMap() {
-    return appData.maps[appData.activeMapId] || appData.maps.map_home;
-  }
-
-  function loadSaved() {
-    try {
-      const raw = localStorage.getItem('buscatesoro_guia_v2');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        appData = {
-          ...appData,
-          ...parsed,
-          maps: {
-            ...appData.maps,
-            ...(parsed.maps || {})
+    function getDefaultState() {
+      return {
+        plan: 'free',
+        ageGroup: '5-7',
+        sharedPrize: '🏆 Cofre pirata con sorpresas en el patio',
+        activePlayerId: 'p1',
+        players: [
+          {
+            id: 'p1',
+            name: 'Explorador 1',
+            currentIndex: 0,
+            clues: [
+              {
+                id: 'c1',
+                room: 'Living',
+                text: 'Revisa bajo un cojín del sofá o cerca de la mesa central.',
+                challengeId: 'jump5',
+                photoData: '',
+                audioData: ''
+              },
+              {
+                id: 'c2',
+                room: 'Baño',
+                text: 'Busca cerca de la toalla colgada o junto al borde del lavamanos (sin mojar el papel).',
+                challengeId: 'clap3',
+                photoData: '',
+                audioData: ''
+              }
+            ]
+          },
+          {
+            id: 'p2',
+            name: 'Explorador 2',
+            currentIndex: 0,
+            clues: [
+              {
+                id: 'c3',
+                room: 'Cocina',
+                text: 'Mira cerca de los paños de cocina o sobre una silla del comedor.',
+                challengeId: 'color',
+                photoData: '',
+                audioData: ''
+              },
+              {
+                id: 'c4',
+                room: 'Baño',
+                text: 'Revisa dentro de una cesta seca cerca del baño o junto a la puerta.',
+                challengeId: 'tiptoe',
+                photoData: '',
+                audioData: ''
+              }
+            ]
           }
-        };
+        ],
+        editingClueId: null,
+        tempPhoto: '',
+        tempAudio: '',
+        radarState: 'cold',
+        pirateTapIndex: 0
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
+      } catch {
+        return getDefaultState();
       }
-    } catch (e) {}
-  }
-
-  function persistData() {
-    try {
-      localStorage.setItem('buscatesoro_guia_v2', JSON.stringify(appData));
-    } catch (e) {}
-  }
-
-  function getZoneAt(x, y) {
-    const map = getCurrentMap();
-    return map.zones.find(z => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
-  }
-
-  function ensureAudioCtx() {
-    if (!soundEnabled) return null;
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    return audioCtx;
-  }
-
-  function playRadarTone(kind) {
-    if (!soundEnabled) return;
-    const ctx = ensureAudioCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    if (kind === 'hit') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(523.25, now);
-      osc.frequency.setValueAtTime(659.25, now + 0.1);
-      osc.frequency.setValueAtTime(783.99, now + 0.2);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-      osc.start(now);
-      osc.stop(now + 0.36);
-    } else if (kind === 'warm') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(440, now);
-      osc.frequency.setValueAtTime(554.37, now + 0.11);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-      osc.start(now);
-      osc.stop(now + 0.24);
-    } else if (kind === 'danger') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.linearRampToValueAtTime(150, now + 0.25);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-      osc.start(now);
-      osc.stop(now + 0.26);
-    } else {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(280, now);
-      osc.frequency.setValueAtTime(220, now + 0.12);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-      osc.start(now);
-      osc.stop(now + 0.25);
     }
 
-    if (navigator.vibrate) {
-      if (kind === 'hit') navigator.vibrate([80, 50, 120]);
-      else if (kind === 'danger') navigator.vibrate([160]);
-      else navigator.vibrate(45);
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
-  }
 
-  function toggleSound() {
-    soundEnabled = !soundEnabled;
-    document.getElementById('btnSoundToggle').textContent = soundEnabled ? '🔊 Sonido ON' : '🔇 Silencio';
-  }
+    function getActivePlayer() {
+      if (state.plan !== 'pro') {
+        return state.players[0];
+      }
+      return state.players.find((p) => p.id === state.activePlayerId) || state.players[0];
+    }
 
-  function renderBlueprint(containerId, isParent) {
-    const map = getCurrentMap();
-    const container = document.getElementById(containerId);
-    container.innerHTML = '';
+    function getChallengeText(ageGroup, challengeId, seedIndex = 0) {
+      const list = CHALLENGES_BY_AGE[ageGroup] || CHALLENGES_BY_AGE['5-7'];
+      const optionsOnly = list.filter((item) => item.id !== 'auto');
+      if (!challengeId || challengeId === 'auto') {
+        return optionsOnly[seedIndex % optionsOnly.length]?.text || '';
+      }
+      const found = optionsOnly.find((item) => item.id === challengeId);
+      return found ? found.text : optionsOnly[0].text;
+    }
 
-    map.zones.forEach(zone => {
-      const div = document.createElement('div');
-      const isSelected = isParent && editorSubTab === 'spaces' && zone.id === selectedZoneId;
-      div.className = `zone-box ${zone.type} ${zone.restricted ? 'restricted' : ''} ${isSelected ? 'selected-zone' : ''}`;
-      div.style.left = zone.x + '%';
-      div.style.top = zone.y + '%';
-      div.style.width = zone.w + '%';
-      div.style.height = zone.h + '%';
-      div.innerHTML = `
-        <div>${zone.restricted ? '🚫' : zone.icon}</div>
-        <div>${zone.name}</div>
-      `;
+    function switchTab(tab) {
+      const isPlay = tab === 'play';
+      document.getElementById('playView').classList.toggle('hidden', !isPlay);
+      document.getElementById('parentView').classList.toggle('hidden', isPlay);
+      document.getElementById('tabPlay').classList.toggle('active', isPlay);
+      document.getElementById('tabParent').classList.toggle('active', !isPlay);
+      renderAll();
+    }
 
-      if (isParent && editorSubTab === 'spaces') {
-        div.onpointerdown = (e) => startZoneDrag(e, zone, container, 'move');
-        if (isSelected) {
-          const handle = document.createElement('div');
-          handle.className = 'resize-handle';
-          handle.textContent = '↘';
-          handle.onpointerdown = (e) => {
-            e.stopPropagation();
-            startZoneDrag(e, zone, container, 'resize');
-          };
-          div.appendChild(handle);
-        }
-      } else if (!isParent) {
-        div.onclick = () => handleKidZoneTap(zone);
+    function changePlan(newPlan) {
+      state.plan = newPlan;
+      if (newPlan === 'free') {
+        state.activePlayerId = state.players[0].id;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function changeAgeGroup(newAge) {
+      state.ageGroup = newAge;
+      saveState();
+      renderAll();
+    }
+
+    function updateSharedPrize(val) {
+      state.sharedPrize = val.trim() || 'Cofre pirata con sorpresas';
+      saveState();
+      document.getElementById('sharedPrizeText').textContent = state.sharedPrize;
+    }
+
+    function addPlayer() {
+      const input = document.getElementById('newPlayerNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+      const newId = 'p_' + Date.now();
+      state.players.push({
+        id: newId,
+        name,
+        currentIndex: 0,
+        clues: [
+          {
+            id: 'c_' + Date.now(),
+            room: 'Baño',
+            text: `Primera pista de ${name}: busca cerca del espejo o junto a la puerta del baño.`,
+            challengeId: 'auto',
+            photoData: '',
+            audioData: ''
+          }
+        ]
+      });
+      state.activePlayerId = newId;
+      input.value = '';
+      saveState();
+      renderAll();
+    }
+
+    function removeCurrentPlayer() {
+      if (state.players.length <= 1) return;
+      state.players = state.players.filter((p) => p.id !== state.activePlayerId);
+      state.activePlayerId = state.players[0].id;
+      saveState();
+      renderAll();
+    }
+
+    function selectPlayer(playerId) {
+      state.activePlayerId = playerId;
+      state.editingClueId = null;
+      saveState();
+      renderAll();
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.tempPhoto = reader.result;
+        const img = document.getElementById('photoPreview');
+        img.src = state.tempPhoto;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAudioUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.tempAudio = reader.result;
+        const audio = document.getElementById('audioPreview');
+        audio.src = state.tempAudio;
+        audio.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveClue() {
+      const player = getActivePlayer();
+      const maxClues = state.plan === 'free' ? 5 : 20;
+      const room = document.getElementById('roomSelect').value;
+      const challengeId = document.getElementById('challengeDropdown').value;
+      const text = document.getElementById('clueTextInput').value.trim();
+
+      if (!text) {
+        alert('Escribe el texto de la pista antes de guardar.');
+        return;
       }
 
-      container.appendChild(div);
-    });
-
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'map-svg');
-    svg.setAttribute('viewBox', '0 0 100 100');
-    svg.setAttribute('preserveAspectRatio', 'none');
-
-    const pts = [...map.clues.map(c => `${c.x},${c.y}`), `${map.treasurePos.x},${map.treasurePos.y}`];
-    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    poly.setAttribute('points', pts.join(' '));
-    poly.setAttribute('fill', 'none');
-    poly.setAttribute('stroke', isParent ? '#FF6B35' : 'rgba(255,107,53,0.45)');
-    poly.setAttribute('stroke-width', '1.1');
-    poly.setAttribute('stroke-dasharray', '2.5,2');
-    svg.appendChild(poly);
-    container.appendChild(svg);
-
-    map.clues.forEach((clue, idx) => {
-      const pin = document.createElement('div');
-      pin.style.left = clue.x + '%';
-      pin.style.top = clue.y + '%';
-
-      if (isParent) {
-        pin.className = 'pin pin-active';
-        pin.textContent = idx + 1;
+      if (state.editingClueId) {
+        player.clues = player.clues.map((c) =>
+          c.id === state.editingClueId
+            ? {
+                ...c,
+                room,
+                challengeId,
+                text,
+                photoData: state.tempPhoto || c.photoData,
+                audioData: state.tempAudio || c.audioData
+              }
+            : c
+        );
       } else {
-        if (idx < currentStep) {
-          pin.className = 'pin pin-done';
-          pin.textContent = '✓';
-        } else if (idx === currentStep) {
-          pin.className = 'pin pin-active';
-          pin.textContent = idx + 1;
-        } else {
-          pin.className = 'pin pin-locked';
-          pin.textContent = '?';
+        if (player.clues.length >= maxClues) {
+          alert(`En este plan puedes guardar hasta ${maxClues} pistas por jugador.`);
+          return;
         }
+        player.clues.push({
+          id: 'c_' + Date.now(),
+          room,
+          text,
+          challengeId,
+          photoData: state.tempPhoto || '',
+          audioData: state.tempAudio || ''
+        });
       }
-      container.appendChild(pin);
-    });
 
-    if (isParent || currentStep >= map.clues.length) {
-      const tPin = document.createElement('div');
-      tPin.className = 'pin pin-treasure';
-      tPin.style.left = map.treasurePos.x + '%';
-      tPin.style.top = map.treasurePos.y + '%';
-      tPin.textContent = '🎁';
-      container.appendChild(tPin);
+      cancelEdit();
+      saveState();
+      renderAll();
     }
 
-    if (!isParent && kidPlayerPos) {
-      const pPin = document.createElement('div');
-      pPin.className = 'pin-player';
-      pPin.style.left = kidPlayerPos.x + '%';
-      pPin.style.top = kidPlayerPos.y + '%';
-      pPin.textContent = '📍 Aquí';
-      container.appendChild(pPin);
-    }
-  }
+    function editClue(clueId) {
+      const player = getActivePlayer();
+      const clue = player.clues.find((c) => c.id === clueId);
+      if (!clue) return;
+      state.editingClueId = clue.id;
+      state.tempPhoto = clue.photoData || '';
+      state.tempAudio = clue.audioData || '';
 
-  function startZoneDrag(e, zone, container, mode) {
-    e.stopPropagation();
-    selectedZoneId = zone.id;
-    const rect = container.getBoundingClientRect();
-    dragState = {
-      zone,
-      mode,
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: zone.x,
-      origY: zone.y,
-      origW: zone.w,
-      origH: zone.h,
-      rectW: rect.width,
-      rectH: rect.height
-    };
-    renderSelectedZoneEditor();
-    renderBlueprint('parentsBlueprint', true);
-  }
+      document.getElementById('roomSelect').value = clue.room;
+      document.getElementById('challengeDropdown').value = clue.challengeId || 'auto';
+      document.getElementById('clueTextInput').value = clue.text;
+      document.getElementById('editorHeading').textContent = '✏️ Editando pista';
+      document.getElementById('saveClueBtn').textContent = '💾 Actualizar pista';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
 
-  window.addEventListener('pointermove', (e) => {
-    if (!dragState) return;
-    const dxPct = ((e.clientX - dragState.startX) / dragState.rectW) * 100;
-    const dyPct = ((e.clientY - dragState.startY) / dragState.rectH) * 100;
-    const snap = (v) => Math.round(v / 2) * 2;
-
-    if (dragState.mode === 'move') {
-      dragState.zone.x = Math.max(0, Math.min(100 - dragState.zone.w, snap(dragState.origX + dxPct)));
-      dragState.zone.y = Math.max(0, Math.min(100 - dragState.zone.h, snap(dragState.origY + dyPct)));
-    } else {
-      dragState.zone.w = Math.max(12, Math.min(100 - dragState.zone.x, snap(dragState.origW + dxPct)));
-      dragState.zone.h = Math.max(12, Math.min(100 - dragState.zone.y, snap(dragState.origH + dyPct)));
-    }
-    renderBlueprint('parentsBlueprint', true);
-  });
-
-  window.addEventListener('pointerup', () => {
-    dragState = null;
-  });
-
-  function renderKidsView() {
-    const map = getCurrentMap();
-    const total = map.clues.length;
-    document.getElementById('treasureGoalLabel').textContent = `🎁 ${map.treasureName}`;
-
-    if (currentStep >= total) {
-      document.getElementById('victoryMessage').textContent = `¡Encontraste: ${map.treasureName}!`;
-      document.getElementById('victoryModal').classList.add('open');
-      playRadarTone('hit');
-      updateMascot('hot', '¡Victoria total!');
-      hideChallenge();
-      renderBlueprint('kidsBlueprint', false);
-      return;
-    }
-
-    const clue = map.clues[currentStep];
-    const targetZone = getZoneAt(clue.x, clue.y);
-    document.getElementById('missionProgressBadge').textContent = `Pista ${currentStep + 1} de ${total}`;
-    document.getElementById('clueZoneHint').textContent = `📍 Zona objetivo: ${targetZone ? targetZone.name : 'Explora el plano'}`;
-    document.getElementById('clueTextDisplay').textContent = clue.text;
-
-    const btnVoice = document.getElementById('btnPlayVoice');
-    if (clue.audio) btnVoice.classList.remove('hidden');
-    else btnVoice.classList.add('hidden');
-
-    const photoBox = document.getElementById('kidPhotoBox');
-    if (clue.photo) {
-      document.getElementById('kidPhotoImg').src = clue.photo;
-      photoBox.classList.remove('hidden');
-    } else {
-      photoBox.classList.add('hidden');
-    }
-
-    if (!kidPlayerPos) {
-      updateMascot('idle');
-      activateChallenge();
-    }
-
-    document.getElementById('btnNextStep').textContent =
-      currentStep === total - 1 ? '🎁 ¡Encontré el Tesoro!' : '✅ ¡Ya llegué aquí! Siguiente pista';
-
-    renderBlueprint('kidsBlueprint', false);
-  }
-
-  function handleKidZoneTap(zone) {
-    const map = getCurrentMap();
-    const cx = zone.x + zone.w / 2;
-    const cy = zone.y + zone.h / 2;
-    kidPlayerPos = { x: cx, y: cy };
-    renderBlueprint('kidsBlueprint', false);
-
-    const badge = document.getElementById('radarBadge');
-    const fill = document.getElementById('radarFill');
-    const msg = document.getElementById('radarFeedback');
-
-    if (zone.restricted) {
-      badge.textContent = '🚫 Prohibida';
-      fill.style.width = '100%';
-      fill.style.backgroundColor = '#E63946';
-      msg.textContent = `¡Cuidado! ${zone.name} es una zona restringida.`;
-      updateMascot('cold', '¡Cuidado, no entres ahí!');
-      playRadarTone('danger');
-      return;
-    }
-
-    const target = map.clues[currentStep] || map.treasurePos;
-    const targetZone = getZoneAt(target.x, target.y);
-
-    if (targetZone && targetZone.id === zone.id) {
-      badge.textContent = '🎯 ¡En el blanco!';
-      fill.style.width = '100%';
-      fill.style.backgroundColor = '#16A34A';
-      msg.textContent = `¡Estás en ${zone.name}! Revisa bien por aquí.`;
-      updateMascot('hot', `¡Directo en ${zone.name}!`);
-      playRadarTone('hit');
-      return;
-    }
-
-    const dist = Math.hypot(cx - target.x, cy - target.y);
-    if (dist < 32) {
-      badge.textContent = '🔥 Caliente';
-      fill.style.width = '75%';
-      fill.style.backgroundColor = '#F97316';
-      msg.textContent = `Estás cerca desde ${zone.name}. ¡Sigue buscando!`;
-      updateMascot('hot', '¡Uff, se siente mucho calor!');
-      playRadarTone('warm');
-    } else if (dist < 58) {
-      badge.textContent = '🌤️ Tibio';
-      fill.style.width = '45%';
-      fill.style.backgroundColor = '#EAB308';
-      msg.textContent = `Vas a mitad de camino desde ${zone.name}.`;
-      updateMascot('idle', 'Tibio... ¡a explorar otras zonas!');
-      playRadarTone('warm');
-    } else {
-      badge.textContent = '❄️ Frío';
-      fill.style.width = '18%';
-      fill.style.backgroundColor = '#38BDF8';
-      msg.textContent = `Estás lejos en ${zone.name}. Mira el marcador en el plano.`;
-      updateMascot('cold', '¡Por aquí no hay nada, mucho frío!');
-      playRadarTone('cold');
-    }
-  }
-
-  function completeCurrentStep() {
-    kidPlayerPos = null;
-    currentStep++;
-    renderKidsView();
-  }
-
-  function restartMission() {
-    currentStep = 0;
-    kidPlayerPos = null;
-    closeModal('victoryModal');
-    renderKidsView();
-  }
-
-  function playClueVoice() {
-    const clue = getCurrentMap().clues[currentStep];
-    if (clue && clue.audio) new Audio(clue.audio).play();
-  }
-
-  function speakClueTTS() {
-    const clue = getCurrentMap().clues[currentStep];
-    if ('speechSynthesis' in window && clue) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(clue.text);
-      u.lang = 'es-ES';
-      window.speechSynthesis.speak(u);
-    }
-  }
-
-  function openPhotoModal() {
-    const clue = getCurrentMap().clues[currentStep];
-    if (clue && clue.photo) {
-      document.getElementById('zoomedImg').src = clue.photo;
-      document.getElementById('photoZoomModal').classList.add('open');
-    }
-  }
-
-  function openParentGate() {
-    const a = Math.floor(Math.random() * 7) + 2;
-    const b = Math.floor(Math.random() * 7) + 2;
-    mathSolution = a + b;
-    document.getElementById('mathQuestion').textContent = `${a} + ${b} = ?`;
-    document.getElementById('mathAnswerInput').value = '';
-    document.getElementById('parentGateModal').classList.add('open');
-  }
-
-  function verifyParentGate() {
-    const v = parseInt(document.getElementById('mathAnswerInput').value, 10);
-    if (v === mathSolution) {
-      closeModal('parentGateModal');
-      switchMode('parents');
-    } else {
-      alert('Intenta nuevamente.');
-    }
-  }
-
-  function switchMode(mode) {
-    if (mode === 'kids') {
-      document.getElementById('kidsView').classList.remove('hidden');
-      document.getElementById('parentsView').classList.add('hidden');
-      document.getElementById('btnModeKids').classList.add('active');
-      document.getElementById('btnModeParents').classList.remove('active');
-      renderKidsView();
-    } else {
-      document.getElementById('kidsView').classList.add('hidden');
-      document.getElementById('parentsView').classList.remove('hidden');
-      document.getElementById('btnModeKids').classList.remove('active');
-      document.getElementById('btnModeParents').classList.add('active');
-      renderParentsEditor();
-    }
-  }
-
-  function toggleProMode() {
-    appData.isPro = !appData.isPro;
-    appConfig.isPro = appData.isPro;
-    if (!appData.isPro) {
-      appData.activeMapId = 'map_home';
-      const map = getCurrentMap();
-      if (map.clues.length > 3) map.clues = map.clues.slice(0, 3);
-    }
-    persistData();
-    renderParentsEditor();
-    updateMascot(kidPlayerPos ? 'hot' : 'idle');
-  }
-
-  function setEditorSubTab(tab, btnEl) {
-    editorSubTab = tab;
-    document.querySelectorAll('#editorSubTabs .pill-tab').forEach(b => b.classList.remove('active'));
-    btnEl.classList.add('active');
-
-    const markersBar = document.getElementById('markersBar');
-    const spacesControls = document.getElementById('spacesControls');
-    if (tab === 'spaces') {
-      markersBar.classList.add('hidden');
-      spacesControls.classList.remove('hidden');
-    } else {
-      markersBar.classList.remove('hidden');
-      spacesControls.classList.add('hidden');
-      renderMarkersBar();
-    }
-    renderBlueprint('parentsBlueprint', true);
-  }
-
-  function renderMarkersBar() {
-    const map = getCurrentMap();
-    const bar = document.getElementById('markersBar');
-    bar.innerHTML = '';
-    map.clues.forEach((_, idx) => {
-      const b = document.createElement('button');
-      b.className = `pill-tab ${placementTarget === idx ? 'active' : ''}`;
-      b.textContent = `🚩 Pista ${idx + 1}`;
-      b.onclick = () => {
-        placementTarget = idx;
-        renderMarkersBar();
-      };
-      bar.appendChild(b);
-    });
-    const tBtn = document.createElement('button');
-    tBtn.className = `pill-tab ${placementTarget === 'treasure' ? 'active' : ''}`;
-    tBtn.textContent = '🎁 Tesoro';
-    tBtn.onclick = () => {
-      placementTarget = 'treasure';
-      renderMarkersBar();
-    };
-    bar.appendChild(tBtn);
-  }
-
-  function handleParentMapClick(e) {
-    if (editorSubTab !== 'markers') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-    const y = Math.max(5, Math.min(95, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
-    const map = getCurrentMap();
-
-    if (placementTarget === 'treasure') {
-      map.treasurePos = { x, y };
-    } else if (typeof placementTarget === 'number' && map.clues[placementTarget]) {
-      map.clues[placementTarget].x = x;
-      map.clues[placementTarget].y = y;
-    }
-    renderBlueprint('parentsBlueprint', true);
-  }
-
-  function addZone(type) {
-    const map = getCurrentMap();
-    const id = 'z_' + Date.now();
-    const icons = { indoor: '🚪', outdoor: '🌿', 'patio-hard': '🧱' };
-    const names = { indoor: 'Habitación', outdoor: 'Jardín / Patio', 'patio-hard': 'Terraza' };
-    map.zones.push({
-      id,
-      name: names[type] || 'Espacio',
-      icon: icons[type] || '🏠',
-      type,
-      x: 35,
-      y: 35,
-      w: 24,
-      h: 22,
-      restricted: false
-    });
-    selectedZoneId = id;
-    renderSelectedZoneEditor();
-    renderBlueprint('parentsBlueprint', true);
-  }
-
-  function resetDefaultLayout() {
-    const map = getCurrentMap();
-    map.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
-    selectedZoneId = map.zones[0]?.id || null;
-    renderSelectedZoneEditor();
-    renderBlueprint('parentsBlueprint', true);
-  }
-
-  function renderSelectedZoneEditor() {
-    const map = getCurrentMap();
-    const box = document.getElementById('selectedZoneEditor');
-    const zone = map.zones.find(z => z.id === selectedZoneId);
-    if (!zone) {
-      box.innerHTML = '<div style="font-size:0.8rem; color:var(--muted);">Selecciona un espacio en el plano.</div>';
-      return;
-    }
-
-    box.innerHTML = `
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <input type="text" value="${zone.name}" style="flex:1; min-width:140px; margin:0;" onchange="updateZoneName(this.value)" />
-        <label style="font-size:0.82rem; font-weight:700;">
-          <input type="checkbox" ${zone.restricted ? 'checked' : ''} onchange="toggleZoneRestricted(this.checked)" />
-          🚫 Prohibida
-        </label>
-        <button class="btn btn-danger btn-sm" onclick="deleteSelectedZone()">🗑️ Borrar</button>
-      </div>
-    `;
-  }
-
-  function updateZoneName(val) {
-    const zone = getCurrentMap().zones.find(z => z.id === selectedZoneId);
-    if (zone) zone.name = val.trim() || 'Espacio';
-    renderBlueprint('parentsBlueprint', true);
-  }
-
-  function toggleZoneRestricted(checked) {
-    const zone = getCurrentMap().zones.find(z => z.id === selectedZoneId);
-    if (zone) zone.restricted = checked;
-    renderBlueprint('parentsBlueprint', true);
-  }
-
-  function deleteSelectedZone() {
-    const map = getCurrentMap();
-    map.zones = map.zones.filter(z => z.id !== selectedZoneId);
-    selectedZoneId = map.zones[0]?.id || null;
-    renderSelectedZoneEditor();
-    renderBlueprint('parentsBlueprint', true);
-  }
-
-  function switchSavedMap(mapId) {
-    if (mapId !== 'map_home' && !appData.isPro) {
-      alert('Múltiples planos guardados están disponibles en el modo Pro (actívalo arriba para probar).');
-      document.getElementById('savedMapsSelect').value = appData.activeMapId;
-      return;
-    }
-    appData.activeMapId = mapId;
-    currentStep = 0;
-    renderParentsEditor();
-  }
-
-  function addClue() {
-    const map = getCurrentMap();
-    const maxClues = appData.isPro ? 8 : 3;
-    if (map.clues.length >= maxClues) {
-      alert(`En plan ${appData.isPro ? 'Pro' : 'Gratis'} el máximo es ${maxClues} pistas por misión.`);
-      return;
-    }
-    map.clues.push({ text: 'Nueva pista en casa...', x: 50, y: 50, photo: null, audio: null });
-    renderCluesEditor();
-    renderBlueprint('parentsBlueprint', true);
-  }
-
-  function suggestClueForZone(idx) {
-    const map = getCurrentMap();
-    const clue = map.clues[idx];
-    const zone = getZoneAt(clue.x, clue.y);
-    const suggestion = (zone && ZONE_SUGGESTIONS[zone.name])
-      || `Busca en ${zone ? zone.name : 'este sector de la casa'} con mucha atención.`;
-    clue.text = suggestion;
-    renderCluesEditor();
-  }
-
-  function countMediaUsed(map) {
-    return map.clues.reduce((acc, c) => acc + (c.photo ? 1 : 0) + (c.audio ? 1 : 0), 0);
-  }
-
-  function renderCluesEditor() {
-    const map = getCurrentMap();
-    const container = document.getElementById('cluesEditorContainer');
-    container.innerHTML = '';
-
-    map.clues.forEach((clue, idx) => {
-      const z = getZoneAt(clue.x, clue.y);
-      const div = document.createElement('div');
-      div.style.borderTop = idx > 0 ? '1px solid var(--border)' : 'none';
-      div.style.paddingTop = idx > 0 ? '12px' : '0';
-      div.style.marginTop = idx > 0 ? '12px' : '0';
-
-      div.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong style="color:var(--primary);">Pista ${idx + 1} (${z ? z.name : 'Mapa'})</strong>
-          <button class="btn btn-outline btn-sm" onclick="suggestClueForZone(${idx})">💡 Sugerir pista</button>
-        </div>
-        <textarea rows="2" onchange="getCurrentMap().clues[${idx}].text = this.value">${clue.text}</textarea>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-            📷 Foto
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, ${idx})" />
-          </label>
-          <button id="recBtn_${idx}" class="btn btn-secondary btn-sm" onclick="toggleRecordAudio(${idx})">
-            🎙️ ${clue.audio ? 'Regrabar Voz' : 'Grabar Voz'}
-          </button>
-          ${clue.audio ? `<button class="btn btn-outline btn-sm" onclick="previewAudio(${idx})">▶️</button>` : ''}
-        </div>
-        ${clue.photo ? `<img src="${clue.photo}" style="width:84px; height:60px; object-fit:cover; border-radius:8px; margin-top:6px;" />` : ''}
-      `;
-      container.appendChild(div);
-    });
-  }
-
-  function handlePhotoUpload(event, idx) {
-    const map = getCurrentMap();
-    if (!appData.isPro && !map.clues[idx].photo && countMediaUsed(map) >= 1) {
-      alert('En plan Gratis puedes adjuntar 1 recurso multimedia por misión. Activa Pro para usar fotos y voz en todas.');
-      return;
-    }
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 600 / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        map.clues[idx].photo = canvas.toDataURL('image/jpeg', 0.7);
-        renderCluesEditor();
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  async function toggleRecordAudio(idx) {
-    const map = getCurrentMap();
-    if (mediaRecorder && mediaRecorder.state === 'recording') {
-      mediaRecorder.stop();
-      return;
-    }
-    if (!appData.isPro && !map.clues[idx].audio && countMediaUsed(map) >= 1) {
-      alert('En plan Gratis tienes 1 recurso multimedia por misión. Activa Pro para grabar voz en cada pista.');
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioChunks = [];
-      recordingIndex = idx;
-      mediaRecorder = new MediaRecorder(stream);
-      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(audioChunks, { type: 'audio/webm' });
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          getCurrentMap().clues[recordingIndex].audio = reader.result;
-          stream.getTracks().forEach(t => t.stop());
-          renderCluesEditor();
-        };
-        reader.readAsDataURL(blob);
-      };
-      mediaRecorder.start();
-      const btn = document.getElementById(`recBtn_${idx}`);
-      if (btn) {
-        btn.style.background = '#E63946';
-        btn.textContent = '⏹️ Detener';
+      const img = document.getElementById('photoPreview');
+      if (state.tempPhoto) {
+        img.src = state.tempPhoto;
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
       }
-    } catch (err) {
-      alert('No se pudo usar el micrófono. Verifica permisos y que estés en HTTPS.');
+
+      const audio = document.getElementById('audioPreview');
+      if (state.tempAudio) {
+        audio.src = state.tempAudio;
+        audio.classList.remove('hidden');
+      } else {
+        audio.classList.add('hidden');
+      }
     }
-  }
 
-  function previewAudio(idx) {
-    const a = getCurrentMap().clues[idx].audio;
-    if (a) new Audio(a).play();
-  }
+    function cancelEdit() {
+      state.editingClueId = null;
+      state.tempPhoto = '';
+      state.tempAudio = '';
+      document.getElementById('editorHeading').textContent = '➕ Nueva pista';
+      document.getElementById('saveClueBtn').textContent = '💾 Guardar pista';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('clueTextInput').value = '';
+      document.getElementById('photoInput').value = '';
+      document.getElementById('audioInput').value = '';
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('audioPreview').classList.add('hidden');
+    }
 
-  function renderParentsEditor() {
-    const map = getCurrentMap();
-    document.getElementById('btnProToggle').textContent = appData.isPro ? '⭐ Plan: Pro (Volver a Gratis)' : 'Plan: Gratis (Cambiar a Pro)';
-    document.getElementById('savedMapsSelect').value = appData.activeMapId;
-    document.getElementById('treasureNameInput').value = map.treasureName;
-    renderBlueprint('parentsBlueprint', true);
-    renderSelectedZoneEditor();
-    renderCluesEditor();
-  }
+    function deleteClue(clueId) {
+      const player = getActivePlayer();
+      player.clues = player.clues.filter((c) => c.id !== clueId);
+      if (player.currentIndex >= player.clues.length) {
+        player.currentIndex = Math.max(0, player.clues.length - 1);
+      }
+      saveState();
+      renderAll();
+    }
 
-  function saveMission() {
-    const map = getCurrentMap();
-    map.treasureName = document.getElementById('treasureNameInput').value.trim() || 'Tesoro Sorpresa';
-    currentStep = 0;
-    kidPlayerPos = null;
-    persistData();
-    switchMode('kids');
-  }
+    function selectPlayChallenge(challengeId) {
+      const player = getActivePlayer();
+      const clue = player.clues[player.currentIndex];
+      if (!clue) return;
+      clue.challengeId = challengeId;
+      saveState();
+      renderPlayView();
+    }
 
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-  }
+    function setRadar(mode) {
+      state.radarState = mode;
+      const fill = document.getElementById('radarFill');
+      const label = document.getElementById('radarStatusLabel');
+      const speech = document.getElementById('pirateSpeech');
+      const mouth = document.getElementById('pirateMouth');
 
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
+      if (mode === 'cold') {
+        fill.style.width = '20%';
+        fill.style.backgroundColor = '#3B82F6';
+        label.textContent = 'Frío ❄️';
+        speech.textContent = PIRATE_PHRASES.cold;
+        mouth.setAttribute('d', 'M41 64Q48 59 55 64');
+      } else if (mode === 'warm') {
+        fill.style.width = '55%';
+        fill.style.backgroundColor = '#F59E0B';
+        label.textContent = 'Tibio 🌤️';
+        speech.textContent = PIRATE_PHRASES.warm;
+        mouth.setAttribute('d', 'M40 61Q48 66 56 61');
+      } else if (mode === 'hot') {
+        fill.style.width = '95%';
+        fill.style.backgroundColor = '#EF4444';
+        label.textContent = 'Caliente 🔥';
+        speech.textContent = PIRATE_PHRASES.hot;
+        mouth.setAttribute('d', 'M39 60Q48 70 57 60');
+      } else {
+        fill.style.width = '100%';
+        fill.style.backgroundColor = '#111827';
+        label.textContent = 'Zona prohibida ⛔';
+        speech.textContent = PIRATE_PHRASES.danger;
+        mouth.setAttribute('d', 'M41 63L55 63');
+      }
+      saveState();
+    }
 
-  loadSaved();
-  appConfig.isPro = appData.isPro;
-  renderKidsView();
-</script>
+    function interactWithPirate() {
+      const phrases = PIRATE_PHRASES.tap;
+      const msg = phrases[state.pirateTapIndex % phrases.length];
+      state.pirateTapIndex += 1;
+      document.getElementById('pirateSpeech').textContent = msg;
+      document.getElementById('pirateMouth').setAttribute('d', 'M39 60Q48 70 57 60');
+      saveState();
+    }
+
+    function playRadarTone() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const freqMap = { cold: 280, warm: 440, hot: 680, danger: 170 };
+        osc.frequency.value = freqMap[state.radarState] || 350;
+        osc.type = state.radarState === 'danger' ? 'sawtooth' : 'sine';
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch {}
+    }
+
+    function nextClue() {
+      const player = getActivePlayer();
+      if (!player.clues.length) return;
+      if (player.currentIndex < player.clues.length - 1) {
+        player.currentIndex += 1;
+        setRadar('cold');
+      } else {
+        document.getElementById('pirateSpeech').textContent =
+          `🎉 ¡${player.name} completó su ruta y llegó al premio común: ${state.sharedPrize}!`;
+      }
+      saveState();
+      renderPlayView();
+    }
+
+    function resetProgress() {
+      const player = getActivePlayer();
+      player.currentIndex = 0;
+      setRadar('cold');
+      saveState();
+      renderPlayView();
+    }
+
+    function renderPlayView() {
+      const isPro = state.plan === 'pro';
+      const player = getActivePlayer();
+
+      document.getElementById('multiplayerPlayCard').classList.toggle('hidden', !isPro);
+      document.getElementById('pirateProTag').classList.toggle('hidden', !isPro);
+      document.getElementById('sharedPrizeText').textContent = state.sharedPrize;
+      document.getElementById('ageModeBadge').textContent =
+        state.ageGroup === '5-7' ? 'Edad: 5–7 años' : 'Edad: 8–12 años';
+
+      const pillsContainer = document.getElementById('playPlayerPills');
+      pillsContainer.innerHTML = '';
+      state.players.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.className = 'player-pill' + (p.id === player.id ? ' active' : '');
+        btn.textContent = `${p.name} (${Math.min(p.currentIndex + 1, p.clues.length)}/${p.clues.length})`;
+        btn.onclick = () => selectPlayer(p.id);
+        pillsContainer.appendChild(btn);
+      });
+
+      const clue = player.clues[player.currentIndex];
+      const badge = document.getElementById('clueCounterBadge');
+      const roomTitle = document.getElementById('activeRoomTitle');
+      const clueText = document.getElementById('activeClueText');
+      const mediaDiv = document.getElementById('activeClueMedia');
+      const challengeSelect = document.getElementById('playChallengeSelect');
+      const challengeTextEl = document.getElementById('activeChallengeText');
+
+      if (!clue) {
+        badge.textContent = 'Sin pistas';
+        roomTitle.textContent = '📍 Agrega pistas en 🔒 Papás';
+        clueText.textContent = 'Aún no hay pistas configuradas para este jugador.';
+        mediaDiv.innerHTML = '';
+        challengeSelect.innerHTML = '';
+        challengeTextEl.textContent = '';
+        return;
+      }
+
+      badge.textContent = `${player.name} · Pista ${player.currentIndex + 1} de ${player.clues.length}`;
+      roomTitle.textContent = `📍 Espacio: ${clue.room}`;
+      clueText.textContent = clue.text;
+
+      mediaDiv.innerHTML = '';
+      if (clue.photoData) {
+        const img = document.createElement('img');
+        img.src = clue.photoData;
+        img.className = 'media-preview';
+        img.alt = 'Foto de pista';
+        mediaDiv.appendChild(img);
+      }
+      if (clue.audioData) {
+        const aud = document.createElement('audio');
+        aud.src = clue.audioData;
+        aud.controls = true;
+        aud.style.width = '100%';
+        aud.style.marginTop = '8px';
+        mediaDiv.appendChild(aud);
+      }
+
+      const ageChallenges = CHALLENGES_BY_AGE[state.ageGroup] || CHALLENGES_BY_AGE['5-7'];
+      challengeSelect.innerHTML = '';
+      ageChallenges.forEach((ch) => {
+        const opt = document.createElement('option');
+        opt.value = ch.id;
+        opt.textContent = ch.label;
+        if ((clue.challengeId || 'auto') === ch.id) opt.selected = true;
+        challengeSelect.appendChild(opt);
+      });
+
+      challengeTextEl.textContent = getChallengeText(
+        state.ageGroup,
+        clue.challengeId || 'auto',
+        player.currentIndex
+      );
+    }
+
+    function renderParentView() {
+      const isPro = state.plan === 'pro';
+      document.getElementById('planSelect').value = state.plan;
+      document.getElementById('ageGroupSelect').value = state.ageGroup;
+      document.getElementById('sharedPrizeInput').value = state.sharedPrize;
+      document.getElementById('proPlayersSection').classList.toggle('hidden', !isPro);
+
+      const parentPills = document.getElementById('parentPlayerPills');
+      parentPills.innerHTML = '';
+      state.players.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.className = 'player-pill' + (p.id === getActivePlayer().id ? ' active' : '');
+        btn.textContent = p.name;
+        btn.onclick = () => selectPlayer(p.id);
+        parentPills.appendChild(btn);
+      });
+
+      const dropdown = document.getElementById('challengeDropdown');
+      const currentSelected = dropdown.value || 'auto';
+      const list = CHALLENGES_BY_AGE[state.ageGroup] || CHALLENGES_BY_AGE['5-7'];
+      dropdown.innerHTML = '';
+      list.forEach((item) => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.label;
+        if (item.id === currentSelected) opt.selected = true;
+        dropdown.appendChild(opt);
+      });
+
+      const player = getActivePlayer();
+      const listContainer = document.getElementById('cluesList');
+      listContainer.innerHTML = '';
+
+      if (!player.clues.length) {
+        listContainer.innerHTML = '<div class="small">No hay pistas guardadas para este jugador.</div>';
+        return;
+      }
+
+      player.clues.forEach((c, idx) => {
+        const div = document.createElement('div');
+        div.className = 'clue-item';
+        const chDesc = getChallengeText(state.ageGroup, c.challengeId || 'auto', idx);
+        div.innerHTML = `
+          <div class="clue-item-header">
+            <span>#${idx + 1} · 📍 ${c.room} (${isPro ? player.name : 'Modo Gratis'})</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-outline" onclick="editClue('${c.id}')">✏️ Editar</button>
+              <button class="btn-danger" onclick="deleteClue('${c.id}')">🗑️</button>
+            </div>
+          </div>
+          <div style="margin-top:6px;">${c.text}</div>
+          <div class="small" style="margin-top:4px;">🎯 Reto (${state.ageGroup}): ${chDesc}</div>
+        `;
+        listContainer.appendChild(div);
+      });
+    }
+
+    function renderAll() {
+      const isPro = state.plan === 'pro';
+      const badge = document.getElementById('planHeaderBadge');
+      badge.textContent = isPro ? 'PLAN PRO' : 'PLAN GRATIS';
+      badge.className = 'badge ' + (isPro ? 'pro' : 'free');
+      document.getElementById('headerSubtitle').textContent = isPro
+        ? 'Modo Pro: múltiples jugadores hacia un mismo tesoro'
+        : 'Modo Gratis: aventura en casa y patio';
+
+      renderPlayView();
+      renderParentView();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
 </body>
 </html>
