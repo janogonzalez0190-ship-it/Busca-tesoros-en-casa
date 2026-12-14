@@ -192,6 +192,13 @@
       padding: 16px;
       margin-bottom: 14px;
     }
+    .voice-box {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
     .challenge-box {
       background: #ECFDF5;
       border: 1px solid #A7F3D0;
@@ -302,24 +309,17 @@
         <div class="pirate-box">
           <div class="pirate-svg-wrap" onclick="interactWithPirate()" title="Toca al capitán pirata">
             <svg id="pirateSvg" width="84" height="84" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Sombrero pirata -->
               <path d="M14 34C28 24 68 24 82 34L72 18C58 23 38 23 24 18L14 34Z" fill="#1F2937" stroke="#111827" stroke-width="2.5"/>
               <rect x="10" y="32" width="76" height="8" rx="4" fill="#111827"/>
-              <!-- Calavera del sombrero -->
               <circle cx="48" cy="27" r="5.5" fill="#F9FAFB"/>
               <rect x="45.5" y="31" width="5" height="3" rx="1" fill="#F9FAFB"/>
               <circle cx="46.2" cy="26.5" r="1.1" fill="#111827"/>
               <circle cx="49.8" cy="26.5" r="1.1" fill="#111827"/>
-              <!-- Cara -->
               <circle cx="48" cy="54" r="18" fill="#FCD34D" stroke="#92400E" stroke-width="2.5"/>
-              <!-- Parche pirata -->
               <circle cx="55" cy="51" r="4.5" fill="#111827"/>
               <line x1="34" y1="46" x2="68" y2="54" stroke="#111827" stroke-width="2.2"/>
-              <!-- Ojo izquierdo -->
               <circle cx="41" cy="51" r="2.2" fill="#1F2937"/>
-              <!-- Boca reactiva -->
               <path id="pirateMouth" d="M40 61Q48 67 56 61" stroke="#7C2D12" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-              <!-- Pañuelo / cuerpo -->
               <path d="M26 86C28 74 37 70 48 70C59 70 68 74 70 86" fill="#EF4444" stroke="#991B1B" stroke-width="2.5"/>
               <circle cx="48" cy="77" r="3" fill="#FDE047"/>
             </svg>
@@ -347,6 +347,11 @@
             Busca cerca del sofá o bajo un cojín.
           </p>
           <div id="activeClueMedia"></div>
+
+          <div class="voice-box hidden" id="playVoiceBox">
+            <strong>🎤 Mensaje de voz de la pista:</strong>
+            <audio id="playVoiceAudio" controls style="width:100%; margin-top:8px;"></audio>
+          </div>
 
           <div class="challenge-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -449,17 +454,25 @@
           <textarea id="clueTextInput" placeholder="Ej: Mira detrás de la toalla o junto al lavamanos..."></textarea>
         </div>
 
-        <div class="grid-2" style="margin-top:12px;">
-          <div>
-            <label for="photoInput">Foto de apoyo (opcional)</label>
-            <input id="photoInput" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
-            <img id="photoPreview" class="media-preview hidden" alt="Vista previa" />
+        <div class="voice-box">
+          <label>🎤 Mensaje de voz (graba con el micrófono o sube un audio)</label>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="recordVoiceBtn" onclick="startVoiceRecording()">🎙️ Grabar mensaje de voz</button>
+            <button type="button" class="btn-danger hidden" id="stopVoiceBtn" onclick="stopVoiceRecording()">⏹️ Detener grabación</button>
+            <button type="button" class="btn-outline hidden" id="clearVoiceBtn" onclick="clearVoiceMessage()">🗑️ Quitar voz</button>
           </div>
-          <div>
-            <label for="audioInput">Audio de pista (opcional)</label>
+          <div class="small" id="voiceStatusText" style="margin-top:6px;">Sin mensaje de voz grabado.</div>
+          <audio id="voicePreview" controls class="hidden" style="width:100%; margin-top:8px;"></audio>
+          <div style="margin-top:8px;">
+            <label for="audioInput" class="small">O subir archivo de voz / audio:</label>
             <input id="audioInput" type="file" accept="audio/*" onchange="handleAudioUpload(event)" />
-            <audio id="audioPreview" controls class="hidden" style="width:100%; margin-top:8px;"></audio>
           </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label for="photoInput">Foto de apoyo (opcional)</label>
+          <input id="photoInput" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
+          <img id="photoPreview" class="media-preview hidden" alt="Vista previa" />
         </div>
 
         <div class="btn-row">
@@ -476,7 +489,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'buscatesoro_state_v3';
+    const STORAGE_KEY = 'buscatesoro_state_v4';
 
     const CHALLENGES_BY_AGE = {
       '5-7': [
@@ -501,7 +514,7 @@
       tap: [
         '¡Arrr! ¿Listo para revisar cada rincón, incluido el baño y el patio?',
         '¡Por mil anclas! Cada jugador sigue su ruta, pero todos vamos por el mismo tesoro.',
-        '¡A la carga, grumete! Lee bien la pista y cumple el reto.'
+        '¡A la carga, grumete! Lee bien la pista, escucha el mensaje de voz y cumple el reto.'
       ],
       cold: '❄️ ¡Brisa helada! Estás lejos del escondite, revisa otro sector.',
       warm: '🌤️ ¡Se siente tibio el viento! Vas por buen camino.',
@@ -527,15 +540,15 @@
                 text: 'Revisa bajo un cojín del sofá o cerca de la mesa central.',
                 challengeId: 'jump5',
                 photoData: '',
-                audioData: ''
+                voiceData: ''
               },
               {
                 id: 'c2',
                 room: 'Baño',
-                text: 'Busca cerca de la toalla colgada o junto al borde del lavamanos (sin mojar el papel).',
+                text: 'Busca cerca de la toalla colgada o junto al borde del lavamanos.',
                 challengeId: 'clap3',
                 photoData: '',
-                audioData: ''
+                voiceData: ''
               }
             ]
           },
@@ -550,7 +563,7 @@
                 text: 'Mira cerca de los paños de cocina o sobre una silla del comedor.',
                 challengeId: 'color',
                 photoData: '',
-                audioData: ''
+                voiceData: ''
               },
               {
                 id: 'c4',
@@ -558,20 +571,22 @@
                 text: 'Revisa dentro de una cesta seca cerca del baño o junto a la puerta.',
                 challengeId: 'tiptoe',
                 photoData: '',
-                audioData: ''
+                voiceData: ''
               }
             ]
           }
         ],
         editingClueId: null,
         tempPhoto: '',
-        tempAudio: '',
+        tempVoice: '',
         radarState: 'cold',
         pirateTapIndex: 0
       };
     }
 
     let state = loadState();
+    let mediaRecorder = null;
+    let recordedChunks = [];
 
     function loadState() {
       try {
@@ -651,7 +666,7 @@
             text: `Primera pista de ${name}: busca cerca del espejo o junto a la puerta del baño.`,
             challengeId: 'auto',
             photoData: '',
-            audioData: ''
+            voiceData: ''
           }
         ]
       });
@@ -676,6 +691,79 @@
       renderAll();
     }
 
+    async function startVoiceRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Tu navegador no soporta grabación directa. Puedes subir un archivo de audio.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) recordedChunks.push(event.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.tempVoice = reader.result;
+            renderVoicePreview();
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach((track) => track.stop());
+        };
+        mediaRecorder.start();
+        document.getElementById('recordVoiceBtn').classList.add('hidden');
+        document.getElementById('stopVoiceBtn').classList.remove('hidden');
+        document.getElementById('voiceStatusText').textContent = '🔴 Grabando mensaje de voz...';
+      } catch {
+        alert('No se pudo acceder al micrófono. Revisa los permisos del navegador.');
+      }
+    }
+
+    function stopVoiceRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      document.getElementById('recordVoiceBtn').classList.remove('hidden');
+      document.getElementById('stopVoiceBtn').classList.add('hidden');
+    }
+
+    function clearVoiceMessage() {
+      state.tempVoice = '';
+      document.getElementById('audioInput').value = '';
+      renderVoicePreview();
+    }
+
+    function renderVoicePreview() {
+      const audio = document.getElementById('voicePreview');
+      const clearBtn = document.getElementById('clearVoiceBtn');
+      const status = document.getElementById('voiceStatusText');
+      if (state.tempVoice) {
+        audio.src = state.tempVoice;
+        audio.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+        status.textContent = '✅ Mensaje de voz listo para guardar en la pista.';
+      } else {
+        audio.src = '';
+        audio.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        status.textContent = 'Sin mensaje de voz grabado.';
+      }
+    }
+
+    function handleAudioUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.tempVoice = reader.result;
+        renderVoicePreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
     function handlePhotoUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -689,19 +777,6 @@
       reader.readAsDataURL(file);
     }
 
-    function handleAudioUpload(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.tempAudio = reader.result;
-        const audio = document.getElementById('audioPreview');
-        audio.src = state.tempAudio;
-        audio.classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
     function saveClue() {
       const player = getActivePlayer();
       const maxClues = state.plan === 'free' ? 5 : 20;
@@ -709,8 +784,8 @@
       const challengeId = document.getElementById('challengeDropdown').value;
       const text = document.getElementById('clueTextInput').value.trim();
 
-      if (!text) {
-        alert('Escribe el texto de la pista antes de guardar.');
+      if (!text && !state.tempVoice) {
+        alert('Escribe una pista o graba un mensaje de voz antes de guardar.');
         return;
       }
 
@@ -721,9 +796,9 @@
                 ...c,
                 room,
                 challengeId,
-                text,
-                photoData: state.tempPhoto || c.photoData,
-                audioData: state.tempAudio || c.audioData
+                text: text || 'Escucha el mensaje de voz de esta pista.',
+                photoData: state.tempPhoto || '',
+                voiceData: state.tempVoice || ''
               }
             : c
         );
@@ -735,10 +810,10 @@
         player.clues.push({
           id: 'c_' + Date.now(),
           room,
-          text,
+          text: text || 'Escucha el mensaje de voz de esta pista.',
           challengeId,
           photoData: state.tempPhoto || '',
-          audioData: state.tempAudio || ''
+          voiceData: state.tempVoice || ''
         });
       }
 
@@ -753,7 +828,7 @@
       if (!clue) return;
       state.editingClueId = clue.id;
       state.tempPhoto = clue.photoData || '';
-      state.tempAudio = clue.audioData || '';
+      state.tempVoice = clue.voiceData || '';
 
       document.getElementById('roomSelect').value = clue.room;
       document.getElementById('challengeDropdown').value = clue.challengeId || 'auto';
@@ -770,19 +845,13 @@
         img.classList.add('hidden');
       }
 
-      const audio = document.getElementById('audioPreview');
-      if (state.tempAudio) {
-        audio.src = state.tempAudio;
-        audio.classList.remove('hidden');
-      } else {
-        audio.classList.add('hidden');
-      }
+      renderVoicePreview();
     }
 
     function cancelEdit() {
       state.editingClueId = null;
       state.tempPhoto = '';
-      state.tempAudio = '';
+      state.tempVoice = '';
       document.getElementById('editorHeading').textContent = '➕ Nueva pista';
       document.getElementById('saveClueBtn').textContent = '💾 Guardar pista';
       document.getElementById('cancelEditBtn').classList.add('hidden');
@@ -790,7 +859,7 @@
       document.getElementById('photoInput').value = '';
       document.getElementById('audioInput').value = '';
       document.getElementById('photoPreview').classList.add('hidden');
-      document.getElementById('audioPreview').classList.add('hidden');
+      renderVoicePreview();
     }
 
     function deleteClue(clueId) {
@@ -920,6 +989,8 @@
       const roomTitle = document.getElementById('activeRoomTitle');
       const clueText = document.getElementById('activeClueText');
       const mediaDiv = document.getElementById('activeClueMedia');
+      const voiceBox = document.getElementById('playVoiceBox');
+      const voiceAudio = document.getElementById('playVoiceAudio');
       const challengeSelect = document.getElementById('playChallengeSelect');
       const challengeTextEl = document.getElementById('activeChallengeText');
 
@@ -928,6 +999,7 @@
         roomTitle.textContent = '📍 Agrega pistas en 🔒 Papás';
         clueText.textContent = 'Aún no hay pistas configuradas para este jugador.';
         mediaDiv.innerHTML = '';
+        voiceBox.classList.add('hidden');
         challengeSelect.innerHTML = '';
         challengeTextEl.textContent = '';
         return;
@@ -945,13 +1017,13 @@
         img.alt = 'Foto de pista';
         mediaDiv.appendChild(img);
       }
-      if (clue.audioData) {
-        const aud = document.createElement('audio');
-        aud.src = clue.audioData;
-        aud.controls = true;
-        aud.style.width = '100%';
-        aud.style.marginTop = '8px';
-        mediaDiv.appendChild(aud);
+
+      if (clue.voiceData) {
+        voiceAudio.src = clue.voiceData;
+        voiceBox.classList.remove('hidden');
+      } else {
+        voiceAudio.src = '';
+        voiceBox.classList.add('hidden');
       }
 
       const ageChallenges = CHALLENGES_BY_AGE[state.ageGroup] || CHALLENGES_BY_AGE['5-7'];
@@ -1000,6 +1072,8 @@
         dropdown.appendChild(opt);
       });
 
+      renderVoicePreview();
+
       const player = getActivePlayer();
       const listContainer = document.getElementById('cluesList');
       listContainer.innerHTML = '';
@@ -1013,9 +1087,10 @@
         const div = document.createElement('div');
         div.className = 'clue-item';
         const chDesc = getChallengeText(state.ageGroup, c.challengeId || 'auto', idx);
+        const voiceBadge = c.voiceData ? ' · 🎤 Con mensaje de voz' : '';
         div.innerHTML = `
           <div class="clue-item-header">
-            <span>#${idx + 1} · 📍 ${c.room} (${isPro ? player.name : 'Modo Gratis'})</span>
+            <span>#${idx + 1} · 📍 ${c.room} (${isPro ? player.name : 'Modo Gratis'})${voiceBadge}</span>
             <div style="display:flex; gap:6px;">
               <button class="btn-outline" onclick="editClue('${c.id}')">✏️ Editar</button>
               <button class="btn-danger" onclick="deleteClue('${c.id}')">🗑️</button>
