@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BuscaTesoro en Casa</title>
 
+  <!-- Configuración PWA -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#FF6B35" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -115,6 +116,62 @@
       border-radius: 999px;
     }
 
+    /* Mascota guía */
+    .mascot-container {
+      position: relative;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .mascot-avatar {
+      font-size: 3.2rem;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .mascot-avatar.idle {
+      animation: float 3s infinite ease-in-out;
+    }
+
+    .mascot-avatar.happy {
+      transform: scale(1.15) rotate(10deg);
+    }
+
+    .mascot-avatar.cold {
+      filter: grayscale(0.6) brightness(0.8);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .mascot-dialogue {
+      background: #FFFDF9;
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1E293B;
+      margin-top: 8px;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .pro-badge {
+      background: linear-gradient(135deg, #FFB703, #FB8500);
+      color: #1E293B;
+      font-weight: 900;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    /* Plano Aéreo */
     .blueprint-wrapper {
       position: relative;
       width: 100%;
@@ -268,6 +325,8 @@
       gap: 7px;
     }
 
+    .btn:active { transform: scale(0.98); }
+
     .btn-primary {
       background: var(--primary);
       color: white;
@@ -319,6 +378,17 @@
       font-weight: 700;
       line-height: 1.4;
       margin: 10px 0;
+    }
+
+    .challenge-box {
+      background: #F0FDF4;
+      border: 1.5px solid #BBF7D0;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #14532D;
     }
 
     .polaroid {
@@ -405,9 +475,7 @@
       z-index: 100;
     }
 
-    .modal.open {
-      display: flex;
-    }
+    .modal.open { display: flex; }
 
     .modal-box {
       background: white;
@@ -418,9 +486,7 @@
       text-align: center;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -434,6 +500,7 @@
 </header>
 
 <main>
+  <!-- MODO NIÑOS -->
   <section id="kidsView">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -441,11 +508,23 @@
         <span style="font-weight:800; font-size:0.86rem; color:var(--primary);" id="treasureGoalLabel">🎁 Premio</span>
       </div>
 
+      <!-- MASCOTA GUÍA -->
+      <div id="mascotBox" class="mascot-container">
+        <span id="mascotAvatar" class="mascot-avatar idle">🧭</span>
+        <div id="mascotDialogue" class="mascot-dialogue">¡A buscar el tesoro!</div>
+        <br>
+        <span id="proBadge" class="pro-badge" style="display: none;">PRO</span>
+      </div>
+
       <div class="clue-hero">
         <div style="font-size:0.82rem; font-weight:800; color:#C2410C;" id="clueZoneHint">📍 Zona objetivo</div>
         <div class="clue-text" id="clueTextDisplay">Cargando pista...</div>
 
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <div id="challengeBox" class="challenge-box hidden">
+          🎯 Reto activo: <span id="challengeText">...</span>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
           <button id="btnPlayVoice" class="btn btn-secondary btn-sm hidden" onclick="playClueVoice()">🎙️ Escuchar voz</button>
           <button class="btn btn-outline btn-sm" onclick="speakClueTTS()">🔊 Leer en voz alta</button>
         </div>
@@ -484,18 +563,29 @@
     </div>
   </section>
 
+  <!-- MODO PAPÁS -->
   <section id="parentsView" class="hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <h3 style="margin:0;">Plan y Plano Aéreo</h3>
-        <button id="btnProToggle" class="btn btn-outline btn-sm" onclick="toggleProMode()">Plan: Gratis (probar Pro)</button>
+        <button id="btnProToggle" class="btn btn-outline btn-sm" onclick="toggleProMode()">Modo Probando: Gratis (Cambiar a Pro)</button>
       </div>
 
-      <div id="planLimitsInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;"></div>
+      <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <label>
+          <input type="radio" name="ageGroup" value="kids" checked onchange="appConfig.ageGroup = this.value"> Peques (5-7 años)
+        </label>
+        <label>
+          <input type="radio" name="ageGroup" value="older" onchange="appConfig.ageGroup = this.value"> Grandes (8-12 años)
+        </label>
+      </div>
 
       <div style="margin-bottom:10px;">
         <label style="font-size:0.82rem; font-weight:700;">Plano guardado:</label>
-        <select id="savedMapsSelect" onchange="switchSavedMap(this.value)"></select>
+        <select id="savedMapsSelect" onchange="switchSavedMap(this.value)">
+          <option value="map_home">Casa y Patio (Principal)</option>
+          <option value="map_quincho">Quincho y Jardín (Pro)</option>
+        </select>
       </div>
 
       <div class="pill-tabs" id="editorSubTabs">
@@ -540,6 +630,7 @@
   </section>
 </main>
 
+<!-- MODALES -->
 <div id="parentGateModal" class="modal">
   <div class="modal-box">
     <h3>🔒 Control Parental</h3>
@@ -570,6 +661,11 @@
 </div>
 
 <script>
+  const appConfig = {
+    isPro: false,
+    ageGroup: 'kids'
+  };
+
   const DEFAULT_ZONES = [
     { id: 'z1', name: 'Patio / Pasto', icon: '🌳', type: 'outdoor', x: 2, y: 2, w: 62, h: 34, restricted: false },
     { id: 'z2', name: 'Quincho / Terraza', icon: '🔥', type: 'patio-hard', x: 66, y: 2, w: 32, h: 34, restricted: false },
@@ -605,14 +701,14 @@
           { text: '¡Último paso! Busca hacia el sector de quincho o terraza.', x: 80, y: 20, photo: null, audio: null }
         ]
       },
-      map_grandparents: {
-        title: 'Casa de los Abuelos (Pro)',
+      map_quincho: {
+        title: 'Quincho y Jardín',
         zones: JSON.parse(JSON.stringify(DEFAULT_ZONES)),
-        treasureName: 'Galletas de la Abuela 🍪',
-        treasurePos: { x: 74, y: 83 },
+        treasureName: 'Medalla de Oro 🥇',
+        treasurePos: { x: 82, y: 18 },
         clues: [
-          { text: 'Revisa en el dormitorio con calma.', x: 40, y: 52, photo: null, audio: null },
-          { text: 'Sal al patio a mirar con atención.', x: 30, y: 18, photo: null, audio: null }
+          { text: 'Revisa cerca del quincho o la terraza.', x: 80, y: 18, photo: null, audio: null },
+          { text: 'Camina hacia el patio y mira cerca del pasto.', x: 30, y: 18, photo: null, audio: null }
         ]
       }
     }
@@ -631,23 +727,85 @@
   let audioChunks = [];
   let dragState = null;
 
+  function updateMascot(status, customText = '') {
+    const avatar = document.getElementById('mascotAvatar');
+    const dialogue = document.getElementById('mascotDialogue');
+    const badge = document.getElementById('proBadge');
+
+    if (!avatar || !dialogue) return;
+
+    avatar.className = 'mascot-avatar';
+    if (badge) badge.style.display = appConfig.isPro ? 'inline-block' : 'none';
+
+    if (status === 'hot') {
+      avatar.classList.add('happy');
+      avatar.textContent = appConfig.isPro ? '🤩' : '🔥';
+      dialogue.textContent = customText || (appConfig.isPro ? '¡Vamos, estamos muy cerca!' : '¡Caliente!');
+    } else if (status === 'cold') {
+      avatar.classList.add('cold');
+      avatar.textContent = appConfig.isPro ? '🥶' : '❄️';
+      dialogue.textContent = customText || (appConfig.isPro ? 'Por ahí no es, revisa otro lado.' : 'Frío...');
+    } else {
+      avatar.classList.add('idle');
+      avatar.textContent = appConfig.isPro ? '🦊' : '🧭';
+      dialogue.textContent = customText || '¡A buscar el tesoro!';
+    }
+  }
+
+  function activateChallenge() {
+    const box = document.getElementById('challengeBox');
+    const txt = document.getElementById('challengeText');
+    if (!box || !txt) return;
+
+    const basicChallenges = [
+      'Haz 5 saltos de rana en el lugar antes de buscar.',
+      'Toca algo de color rojo en la habitación y di su nombre.',
+      'Da 3 aplausos y di en voz alta cuál es tu animal favorito.'
+    ];
+
+    const proOlderChallenges = [
+      'Acertijo: Tengo agujas pero no coso, tengo números pero no cuento. ¿Qué soy? (Respuesta: Un reloj)',
+      'Reto Pro: Encuentra 2 objetos pequeños en esta habitación en 15 segundos.',
+      'Acertijo: Mientras más grande soy, menos se ve. ¿Qué soy? (Respuesta: La oscuridad)'
+    ];
+
+    if (appConfig.isPro && appConfig.ageGroup === 'older') {
+      txt.textContent = proOlderChallenges[Math.floor(Math.random() * proOlderChallenges.length)];
+    } else {
+      txt.textContent = basicChallenges[Math.floor(Math.random() * basicChallenges.length)];
+    }
+    box.classList.remove('hidden');
+  }
+
+  function hideChallenge() {
+    const box = document.getElementById('challengeBox');
+    if (box) box.classList.add('hidden');
+  }
+
   function getCurrentMap() {
     return appData.maps[appData.activeMapId] || appData.maps.map_home;
   }
 
   function loadSaved() {
     try {
-      const raw = localStorage.getItem('buscatesoro_guia_v1');
+      const raw = localStorage.getItem('buscatesoro_guia_v2');
       if (raw) {
         const parsed = JSON.parse(raw);
-        appData = { ...appData, ...parsed };
+        appData = {
+          ...appData,
+          ...parsed,
+          maps: {
+            ...appData.maps,
+            ...(parsed.maps || {})
+          }
+        };
       }
     } catch (e) {}
   }
 
   function persistData() {
     try {
-      localStorage.setItem('buscatesoro_guia_v1', JSON.stringify(appData));
+      localStorage.setItem('buscatesoro_guia_v2', JSON.stringify(appData));
     } catch (e) {}
   }
 
@@ -868,6 +1026,8 @@
       document.getElementById('victoryMessage').textContent = `¡Encontraste: ${map.treasureName}!`;
       document.getElementById('victoryModal').classList.add('open');
       playRadarTone('hit');
+      updateMascot('hot', '¡Victoria total!');
+      hideChallenge();
       renderBlueprint('kidsBlueprint', false);
       return;
     }
@@ -888,6 +1048,11 @@
       photoBox.classList.remove('hidden');
     } else {
       photoBox.classList.add('hidden');
+    }
+
+    if (!kidPlayerPos) {
+      updateMascot('idle');
+      activateChallenge();
     }
 
     document.getElementById('btnNextStep').textContent =
@@ -912,6 +1077,7 @@
       fill.style.width = '100%';
       fill.style.backgroundColor = '#E63946';
       msg.textContent = `¡Cuidado! ${zone.name} es una zona restringida.`;
+      updateMascot('cold', '¡Cuidado, no entres ahí!');
       playRadarTone('danger');
       return;
     }
@@ -924,6 +1090,7 @@
       fill.style.width = '100%';
       fill.style.backgroundColor = '#16A34A';
       msg.textContent = `¡Estás en ${zone.name}! Revisa bien por aquí.`;
+      updateMascot('hot', `¡Directo en ${zone.name}!`);
       playRadarTone('hit');
       return;
     }
@@ -934,18 +1101,21 @@
       fill.style.width = '75%';
       fill.style.backgroundColor = '#F97316';
       msg.textContent = `Estás cerca desde ${zone.name}. ¡Sigue buscando!`;
+      updateMascot('hot', '¡Uff, se siente mucho calor!');
       playRadarTone('warm');
     } else if (dist < 58) {
       badge.textContent = '🌤️ Tibio';
       fill.style.width = '45%';
       fill.style.backgroundColor = '#EAB308';
       msg.textContent = `Vas a mitad de camino desde ${zone.name}.`;
+      updateMascot('idle', 'Tibio... ¡a explorar otras zonas!');
       playRadarTone('warm');
     } else {
       badge.textContent = '❄️ Frío';
       fill.style.width = '18%';
       fill.style.backgroundColor = '#38BDF8';
       msg.textContent = `Estás lejos en ${zone.name}. Mira el marcador en el plano.`;
+      updateMascot('cold', '¡Por aquí no hay nada, mucho frío!');
       playRadarTone('cold');
     }
   }
@@ -1023,6 +1193,7 @@
 
   function toggleProMode() {
     appData.isPro = !appData.isPro;
+    appConfig.isPro = appData.isPro;
     if (!appData.isPro) {
       appData.activeMapId = 'map_home';
       const map = getCurrentMap();
@@ -1030,6 +1201,7 @@
     }
     persistData();
     renderParentsEditor();
+    updateMascot(kidPlayerPos ? 'hot' : 'idle');
   }
 
   function setEditorSubTab(tab, btnEl) {
@@ -1300,21 +1472,8 @@
 
   function renderParentsEditor() {
     const map = getCurrentMap();
-    document.getElementById('btnProToggle').textContent = appData.isPro ? '⭐ Plan: Pro (volver a Gratis)' : 'Plan: Gratis (probar Pro)';
-    document.getElementById('planLimitsInfo').textContent = appData.isPro
-      ? 'Modo Pro activo: múltiples planos, hasta 8 pistas y multimedia sin tope.'
-      : 'Modo Gratis: 1 plano guardado, hasta 3 pistas y 1 recurso multimedia por misión.';
-
-    const sel = document.getElementById('savedMapsSelect');
-    sel.innerHTML = '';
-    Object.entries(appData.maps).forEach(([id, m]) => {
-      const opt = document.createElement('option');
-      opt.value = id;
-      opt.textContent = m.title + (id !== 'map_home' && !appData.isPro ? ' 🔒' : '');
-      if (id === appData.activeMapId) opt.selected = true;
-      sel.appendChild(opt);
-    });
-
+    document.getElementById('btnProToggle').textContent = appData.isPro ? '⭐ Plan: Pro (Volver a Gratis)' : 'Plan: Gratis (Cambiar a Pro)';
+    document.getElementById('savedMapsSelect').value = appData.activeMapId;
     document.getElementById('treasureNameInput').value = map.treasureName;
     renderBlueprint('parentsBlueprint', true);
     renderSelectedZoneEditor();
@@ -1341,6 +1500,7 @@
   }
 
   loadSaved();
+  appConfig.isPro = appData.isPro;
   renderKidsView();
 </script>
 </body>
