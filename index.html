@@ -41,7 +41,7 @@
       box-shadow: 0 2px 10px rgba(0,0,0,.08);
     }
     .header-row {
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -54,7 +54,7 @@
     .tabs {
       display: flex;
       gap: 8px;
-      max-width: 900px;
+      max-width: 920px;
       margin: 12px auto 0;
     }
     .tab-btn {
@@ -73,7 +73,7 @@
       color: var(--primary);
     }
     main {
-      max-width: 900px;
+      max-width: 920px;
       margin: 18px auto;
       padding: 0 16px;
     }
@@ -206,36 +206,77 @@
       padding: 12px;
       margin-top: 12px;
     }
-    .floorplan-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
+    /* Plano vista desde arriba */
+    .topdown-wrapper {
+      background: #E2E8F0;
+      border: 3px solid #334155;
+      border-radius: 16px;
+      padding: 10px;
       margin-top: 10px;
     }
-    .room-tile {
-      border: 2px solid #CBD5E1;
-      background: #F8FAFC;
-      border-radius: 14px;
-      padding: 12px 10px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.18s ease;
+    .topdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
-    .room-tile.active-room {
+    .topdown-cell {
+      min-height: 76px;
+      border-radius: 10px;
+      border: 2px dashed #94A3B8;
+      background: #F8FAFC;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .topdown-cell:active {
+      transform: scale(0.96);
+    }
+    .topdown-cell.filled {
+      border-style: solid;
+      border-color: #475569;
+      background: #FFFFFF;
+      font-weight: 700;
+    }
+    .topdown-cell.active-clue-cell {
       border-color: var(--primary);
       background: #FFF0E8;
-      color: #9A3412;
-      box-shadow: 0 0 0 2px rgba(255,107,53,0.18);
+      box-shadow: inset 0 0 0 2px rgba(255,107,53,0.35);
     }
-    .room-tile.has-clue {
+    .topdown-cell.forbidden-cell {
       border-style: solid;
-    }
-    .room-tile.forbidden-room {
       border-color: var(--danger);
-      background: #FFF1F2;
+      background: #FFE4E6;
       color: #9F1239;
+      font-weight: 700;
+    }
+    .cell-icon { font-size: 1.2rem; line-height: 1.1; }
+    .cell-name { font-size: 0.76rem; margin-top: 2px; word-break: break-word; }
+    .cell-tag { font-size: 0.68rem; opacity: 0.8; margin-top: 2px; }
+    .brush-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .brush-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .brush-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
     .radar-meter {
       height: 16px;
@@ -362,7 +403,7 @@
               <span class="small">(Tócalo para hablar)</span>
             </div>
             <div class="pirate-speech-text" id="pirateSpeech">
-              ¡Arrr, grumete! Tócame o usa el radar para seguir la pista.
+              ¡Arrr, grumete! Tócame o usa el plano y el radar para seguir la pista.
             </div>
           </div>
         </div>
@@ -395,10 +436,12 @@
 
         <div class="card" style="margin-bottom:14px; background:#FFFDF9;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>🗺️ Plano de la casa</strong>
-            <span class="small">Toca un espacio para comprobar el radar</span>
+            <strong>🗺️ Plano de la casa (vista desde arriba)</strong>
+            <span class="small">Toca un espacio para probar el radar</span>
           </div>
-          <div class="floorplan-grid" id="playFloorplan"></div>
+          <div class="topdown-wrapper">
+            <div class="topdown-grid" id="playTopdownGrid"></div>
+          </div>
         </div>
 
         <div>
@@ -467,9 +510,29 @@
       </div>
 
       <div class="card">
-        <h2>🗺️ Plano interactivo (marcar espacios y zonas prohibidas)</h2>
-        <div class="small">Toca un espacio para asignarlo a la pista o alternar si es zona prohibida.</div>
-        <div class="floorplan-grid" id="parentFloorplan"></div>
+        <h2>📐 Diseñador rápido de casa y espacios (vista desde arriba)</h2>
+        <div class="small">
+          1) Elige qué colocar o marcar abajo. 2) Toca cualquier cuadro del plano de arriba para ubicar el espacio o marcar zona prohibida al instante.
+        </div>
+
+        <div class="brush-pills" id="brushPills"></div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label for="customRoomInput">O crea / renombra un espacio rápido</label>
+            <div style="display:flex; gap:8px;">
+              <input id="customRoomInput" type="text" placeholder="Ej: Pieza, Bodega, Terraza..." />
+              <button type="button" class="btn-secondary" onclick="addCustomRoom()">➕</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <button type="button" class="btn-outline" onclick="resetTopdownLayout()">↩️ Plano base</button>
+          </div>
+        </div>
+
+        <div class="topdown-wrapper">
+          <div class="topdown-grid" id="parentTopdownGrid"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -477,16 +540,7 @@
         <div class="grid-2">
           <div>
             <label for="roomSelect">Espacio de la casa</label>
-            <select id="roomSelect">
-              <option value="Living">🛋️ Living</option>
-              <option value="Cocina">🍽️ Cocina</option>
-              <option value="Baño">🛁 Baño</option>
-              <option value="Dormitorio">🛏️ Dormitorio</option>
-              <option value="Patio">🌿 Patio</option>
-              <option value="Quincho / Loggia">🔥 Quincho / Loggia</option>
-              <option value="Pasillo">🚪 Pasillo</option>
-              <option value="Entrada">🏡 Entrada</option>
-            </select>
+            <select id="roomSelect"></select>
           </div>
           <div>
             <label for="challengeDropdown">Lista desplegable de retos (según edad)</label>
@@ -534,17 +588,33 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'buscatesoro_state_v5';
+    const STORAGE_KEY = 'buscatesoro_state_v6';
 
-    const ROOMS = [
+    const DEFAULT_ROOMS = [
+      { name: 'Entrada', icon: '🏡' },
       { name: 'Living', icon: '🛋️' },
       { name: 'Cocina', icon: '🍽️' },
       { name: 'Baño', icon: '🛁' },
-      { name: 'Dormitorio', icon: '🛏️' },
-      { name: 'Patio', icon: '🌿' },
-      { name: 'Quincho / Loggia', icon: '🔥' },
       { name: 'Pasillo', icon: '🚪' },
-      { name: 'Entrada', icon: '🏡' }
+      { name: 'Dormitorio', icon: '🛏️' },
+      { name: 'Quincho / Loggia', icon: '🔥' },
+      { name: 'Patio', icon: '🌿' }
+    ];
+
+    // 12 celdas (3 filas x 4 columnas) vista desde arriba
+    const DEFAULT_TOPDOWN_CELLS = [
+      { room: 'Entrada', forbidden: false },
+      { room: 'Living', forbidden: false },
+      { room: 'Cocina', forbidden: false },
+      { room: 'Quincho / Loggia', forbidden: false },
+      { room: 'Pasillo', forbidden: false },
+      { room: 'Baño', forbidden: false },
+      { room: 'Dormitorio', forbidden: false },
+      { room: 'Patio', forbidden: false },
+      { room: '', forbidden: false },
+      { room: 'Patio', forbidden: false },
+      { room: '', forbidden: true },
+      { room: 'Patio', forbidden: false }
     ];
 
     const CHALLENGES_BY_AGE = {
@@ -568,14 +638,14 @@
 
     const PIRATE_PHRASES = {
       tap: [
-        '¡Arrr! ¿Listo para revisar cada rincón del plano, incluido el baño y el patio?',
+        '¡Arrr! Mira el plano desde arriba y revisa cada espacio, incluido el baño y el patio.',
         '¡Por mil anclas! Cada jugador sigue su ruta, pero todos vamos por el mismo tesoro.',
-        '¡A la carga, grumete! Lee bien la pista, escucha el mensaje de voz y cumple el reto.'
+        '¡A la carga, grumete! Lee la pista, escucha el mensaje de voz y cumple el reto.'
       ],
-      cold: '❄️ ¡Brisa helada! Estás lejos del escondite, revisa otro sector.',
+      cold: '❄️ ¡Brisa helada! Estás lejos del escondite, revisa otro sector del plano.',
       warm: '🌤️ ¡Se siente tibio el viento! Vas por buen camino.',
       hot: '🔥 ¡Fuego en cubierta! ¡El escondite está muy cerca!',
-      danger: '⛔ ¡Cuidado, zona prohibida! Retrocede y busca por otro lado.'
+      danger: '⛔ ¡Cuidado, zona prohibida en el plano! Retrocede y busca por otro lado.'
     };
 
     function getDefaultState() {
@@ -584,7 +654,9 @@
         ageGroup: '5-7',
         sharedPrize: '🏆 Cofre pirata con sorpresas en el patio',
         activePlayerId: 'p1',
-        forbiddenRooms: [],
+        rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS)),
+        topdownCells: JSON.parse(JSON.stringify(DEFAULT_TOPDOWN_CELLS)),
+        activeBrush: 'Baño',
         players: [
           {
             id: 'p1',
@@ -658,6 +730,10 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getRoomIcon(roomName) {
+      return state.rooms.find((r) => r.name === roomName)?.icon || '🏠';
     }
 
     function getActivePlayer() {
@@ -748,29 +824,74 @@
       renderAll();
     }
 
-    function handlePlayRoomTap(roomName) {
-      if (state.forbiddenRooms.includes(roomName)) {
+    function setBrush(brush) {
+      state.activeBrush = brush;
+      if (brush !== '__FORBIDDEN__' && brush !== '__CLEAR__') {
+        const select = document.getElementById('roomSelect');
+        if (select) select.value = brush;
+      }
+      saveState();
+      renderBrushPills();
+    }
+
+    function addCustomRoom() {
+      const input = document.getElementById('customRoomInput');
+      const name = input.value.trim();
+      if (!name) return;
+      if (!state.rooms.some((r) => r.name.toLowerCase() === name.toLowerCase())) {
+        state.rooms.push({ name, icon: '📌' });
+      }
+      state.activeBrush = name;
+      input.value = '';
+      saveState();
+      renderRoomSelect();
+      renderBrushPills();
+    }
+
+    function resetTopdownLayout() {
+      state.rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
+      state.topdownCells = JSON.parse(JSON.stringify(DEFAULT_TOPDOWN_CELLS));
+      state.activeBrush = 'Baño';
+      saveState();
+      renderAll();
+    }
+
+    function handleParentCellTap(index) {
+      const cell = state.topdownCells[index];
+      if (!cell) return;
+
+      if (state.activeBrush === '__FORBIDDEN__') {
+        cell.forbidden = !cell.forbidden;
+      } else if (state.activeBrush === '__CLEAR__') {
+        cell.room = '';
+        cell.forbidden = false;
+      } else {
+        cell.room = state.activeBrush;
+        cell.forbidden = false;
+        document.getElementById('roomSelect').value = state.activeBrush;
+      }
+      saveState();
+      renderParentTopdown();
+    }
+
+    function handlePlayCellTap(index) {
+      const cell = state.topdownCells[index];
+      if (!cell) return;
+      if (cell.forbidden) {
         setRadar('danger');
+        return;
+      }
+      if (!cell.room) {
+        setRadar('cold');
         return;
       }
       const player = getActivePlayer();
       const clue = player.clues[player.currentIndex];
-      if (clue && clue.room === roomName) {
+      if (clue && clue.room === cell.room) {
         setRadar('hot');
       } else {
         setRadar('warm');
       }
-    }
-
-    function toggleForbiddenRoom(roomName) {
-      document.getElementById('roomSelect').value = roomName;
-      if (state.forbiddenRooms.includes(roomName)) {
-        state.forbiddenRooms = state.forbiddenRooms.filter((r) => r !== roomName);
-      } else {
-        state.forbiddenRooms.push(roomName);
-      }
-      saveState();
-      renderParentFloorplan();
     }
 
     async function startVoiceRecording() {
@@ -1046,32 +1167,88 @@
       renderPlayView();
     }
 
-    function renderPlayFloorplan(activeRoom) {
-      const grid = document.getElementById('playFloorplan');
+    function renderRoomSelect() {
+      const select = document.getElementById('roomSelect');
+      const prev = select.value || 'Baño';
+      select.innerHTML = '';
+      state.rooms.forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r.name;
+        opt.textContent = `${r.icon} ${r.name}`;
+        if (r.name === prev) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderBrushPills() {
+      const container = document.getElementById('brushPills');
+      container.innerHTML = '';
+      state.rooms.forEach((r) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'brush-pill' + (state.activeBrush === r.name ? ' active' : '');
+        btn.textContent = `${r.icon} ${r.name}`;
+        btn.onclick = () => setBrush(r.name);
+        container.appendChild(btn);
+      });
+
+      const forbidBtn = document.createElement('button');
+      forbidBtn.type = 'button';
+      forbidBtn.className = 'brush-pill' + (state.activeBrush === '__FORBIDDEN__' ? ' active' : '');
+      forbidBtn.textContent = '⛔ Zona prohibida';
+      forbidBtn.onclick = () => setBrush('__FORBIDDEN__');
+      container.appendChild(forbidBtn);
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'brush-pill' + (state.activeBrush === '__CLEAR__' ? ' active' : '');
+      clearBtn.textContent = '🧹 Vaciar cuadro';
+      clearBtn.onclick = () => setBrush('__CLEAR__');
+      container.appendChild(clearBtn);
+    }
+
+    function renderPlayTopdown(activeRoom) {
+      const grid = document.getElementById('playTopdownGrid');
       grid.innerHTML = '';
-      ROOMS.forEach((r) => {
-        const isForbidden = state.forbiddenRooms.includes(r.name);
-        const isCurrent = activeRoom === r.name;
+      state.topdownCells.forEach((cell, idx) => {
         const div = document.createElement('div');
+        const isCurrent = !cell.forbidden && cell.room && cell.room === activeRoom;
         div.className =
-          'room-tile' +
-          (isCurrent ? ' active-room' : '') +
-          (isForbidden ? ' forbidden-room' : '');
-        div.innerHTML = `<div>${r.icon} ${r.name}</div><div class="small">${isForbidden ? '⛔ Prohibida' : 'Tocar'}</div>`;
-        div.onclick = () => handlePlayRoomTap(r.name);
+          'topdown-cell' +
+          (cell.room ? ' filled' : '') +
+          (isCurrent ? ' active-clue-cell' : '') +
+          (cell.forbidden ? ' forbidden-cell' : '');
+
+        if (cell.forbidden) {
+          div.innerHTML = `<div class="cell-icon">⛔</div><div class="cell-name">${cell.room || 'Prohibido'}</div><div class="cell-tag">No pasar</div>`;
+        } else if (cell.room) {
+          div.innerHTML = `<div class="cell-icon">${getRoomIcon(cell.room)}</div><div class="cell-name">${cell.room}</div><div class="cell-tag">${isCurrent ? '🎯 Pista aquí' : 'Tocar'}</div>`;
+        } else {
+          div.innerHTML = `<div class="cell-icon">·</div><div class="cell-name">Libre</div>`;
+        }
+        div.onclick = () => handlePlayCellTap(idx);
         grid.appendChild(div);
       });
     }
 
-    function renderParentFloorplan() {
-      const grid = document.getElementById('parentFloorplan');
+    function renderParentTopdown() {
+      const grid = document.getElementById('parentTopdownGrid');
       grid.innerHTML = '';
-      ROOMS.forEach((r) => {
-        const isForbidden = state.forbiddenRooms.includes(r.name);
+      state.topdownCells.forEach((cell, idx) => {
         const div = document.createElement('div');
-        div.className = 'room-tile' + (isForbidden ? ' forbidden-room' : '');
-        div.innerHTML = `<div>${r.icon} ${r.name}</div><div class="small">${isForbidden ? '⛔ Prohibida (toca para liberar)' : 'Permitida (toca: prohibida)'}</div>`;
-        div.onclick = () => toggleForbiddenRoom(r.name);
+        div.className =
+          'topdown-cell' +
+          (cell.room ? ' filled' : '') +
+          (cell.forbidden ? ' forbidden-cell' : '');
+
+        if (cell.forbidden) {
+          div.innerHTML = `<div class="cell-icon">⛔</div><div class="cell-name">${cell.room || 'Prohibido'}</div><div class="cell-tag">Toca: editar</div>`;
+        } else if (cell.room) {
+          div.innerHTML = `<div class="cell-icon">${getRoomIcon(cell.room)}</div><div class="cell-name">${cell.room}</div><div class="cell-tag">Toca: aplicar</div>`;
+        } else {
+          div.innerHTML = `<div class="cell-icon">➕</div><div class="cell-name">Vacío</div><div class="cell-tag">Toca: poner</div>`;
+        }
+        div.onclick = () => handleParentCellTap(idx);
         grid.appendChild(div);
       });
     }
@@ -1114,12 +1291,12 @@
         voiceBox.classList.add('hidden');
         challengeSelect.innerHTML = '';
         challengeTextEl.textContent = '';
-        renderPlayFloorplan('');
+        renderPlayTopdown('');
         return;
       }
 
       badge.textContent = `${player.name} · Pista ${player.currentIndex + 1} de ${player.clues.length}`;
-      roomTitle.textContent = `📍 Espacio: ${clue.room}`;
+      roomTitle.textContent = `📍 Espacio: ${getRoomIcon(clue.room)} ${clue.room}`;
       clueText.textContent = clue.text;
 
       mediaDiv.innerHTML = '';
@@ -1155,7 +1332,7 @@
         player.currentIndex
       );
 
-      renderPlayFloorplan(clue.room);
+      renderPlayTopdown(clue.room);
     }
 
     function renderParentView() {
@@ -1175,7 +1352,9 @@
         parentPills.appendChild(btn);
       });
 
-      renderParentFloorplan();
+      renderRoomSelect();
+      renderBrushPills();
+      renderParentTopdown();
 
       const dropdown = document.getElementById('challengeDropdown');
       const currentSelected = dropdown.value || 'auto';
@@ -1207,7 +1386,7 @@
         const voiceBadge = c.voiceData ? ' · 🎤 Con mensaje de voz' : '';
         div.innerHTML = `
           <div class="clue-item-header">
-            <span>#${idx + 1} · 📍 ${c.room} (${isPro ? player.name : 'Modo Gratis'})${voiceBadge}</span>
+            <span>#${idx + 1} · 📍 ${getRoomIcon(c.room)} ${c.room} (${isPro ? player.name : 'Modo Gratis'})${voiceBadge}</span>
             <div style="display:flex; gap:6px;">
               <button class="btn-outline" onclick="editClue('${c.id}')">✏️ Editar</button>
               <button class="btn-danger" onclick="deleteClue('${c.id}')">🗑️</button>
