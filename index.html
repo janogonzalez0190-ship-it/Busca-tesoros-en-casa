@@ -632,7 +632,7 @@
       </div>
 
       <div id="proCharactersBox" class="hidden" style="margin-bottom:12px; background:#FFFDF9; border:1px solid var(--border); border-radius:14px; padding:10px;">
-        <div style="font-size:0.8rem; font-weight:800; color:var(--muted);">🎭 Tripulación / Desbloqueo de personajes (Modo Pro)</div>
+        <div style="font-size:0.8rem; font-weight:800; color:var(--muted);">🎭 Tripulación / Desbloqueo con monedas (Modo Pro)</div>
         <div id="charactersGrid" class="char-grid"></div>
       </div>
 
@@ -712,10 +712,7 @@
           </div>
           <div>
             <label style="font-size:0.8rem; font-weight:800;">🪙 Monedas pirata actuales:</label>
-            <div style="display:flex; gap:6px; align-items:center; margin-top:4px;">
-              <input type="number" id="coinsInput" min="0" max="9999" style="margin-top:0;" onchange="updateCoins(this.value)" />
-              <button class="btn btn-outline btn-sm" onclick="unlockAllCharacters()">🎭 Abrir todos</button>
-            </div>
+            <input type="number" id="coinsInput" min="0" max="9999" onchange="updateCoins(this.value)" />
           </div>
         </div>
       </div>
@@ -1095,13 +1092,6 @@
     renderCharactersShop();
     updateMascot('hot', `¡Desbloqueaste a ${getEquippedCharacter().name}!`);
     playRadarTone('hit');
-  }
-
-  function unlockAllCharacters() {
-    appData.unlockedCharacters = PIRATE_CHARACTERS.map(c => c.id);
-    persistData();
-    renderCharactersShop();
-    alert('Todos los personajes desbloqueados.');
   }
 
   function loadSaved() {
