@@ -193,6 +193,17 @@
       font-size: 0.92rem;
     }
 
+    .event-banner {
+      background: #ECFEFF;
+      border: 1.5px solid #06B6D4;
+      color: #155E75;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
     .players-status-line {
       display: flex;
       gap: 6px;
@@ -514,6 +525,40 @@
       color: #14532D;
     }
 
+    .solve-panel {
+      background: #FFFFFF;
+      border: 1.5px solid #86EFAC;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .option-chip-btn {
+      width: 100%;
+      text-align: left;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1E293B;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .option-chip-btn.correct {
+      background: #DCFCE7;
+      border-color: #16A34A;
+      color: #14532D;
+    }
+
+    .option-chip-btn.wrong {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      color: #7F1D1D;
+    }
+
     .polaroid {
       background: white;
       padding: 8px 8px 12px 8px;
@@ -625,6 +670,18 @@
       text-align: left;
     }
 
+    .log-item {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -655,8 +712,17 @@
     </div>
 
     <div class="prize-banner">
-      <strong>🏆 Premio final común:</strong> <span id="sharedPrizeBannerText">Peluche Explorador 🧸</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div><strong>🏆 Premio final común:</strong> <span id="sharedPrizeBannerText">Peluche Explorador 🧸</span></div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+        <button id="filterAllBtn" class="pill-tab active" onclick="setEnvFilter('all', this)">🗺️ Todas las pistas</button>
+        <button id="filterIndoorBtn" class="pill-tab" onclick="setEnvFilter('indoor', this)">🏠 Solo interior</button>
+        <button id="filterOutdoorBtn" class="pill-tab" onclick="setEnvFilter('outdoor', this)">🌳 Solo patio/exterior</button>
+      </div>
     </div>
+
+    <div id="eventBanner" class="event-banner hidden"></div>
 
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
@@ -693,7 +759,7 @@
         </div>
         <div style="flex:1;">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <strong id="equippedCharacterTitle" style="font-size:0.92rem; color:#9A3412;">Capitán Pirata</strong>
+            <strong id="equippedCharacterTitle" style="font-size:0.92rem; color:#9A3412;">Capitán Barnaby</strong>
             <span id="proBadge" class="pro-badge hidden">PRO</span>
             <span style="font-size:0.75rem; color:var(--muted);">(Tócalo)</span>
           </div>
@@ -714,13 +780,21 @@
 
         <div id="challengeBox" class="challenge-box">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-            <span>🎯 Reto por edad:</span>
+            <span>🎯 Reto o acertijo:</span>
             <select id="kidChallengeDropdown" onchange="onKidChallengeChange(this.value)" style="max-width:260px; margin-top:0; padding:6px 10px; font-size:0.82rem;"></select>
           </div>
           <div id="challengeText">...</div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button id="btnToggleSolve" class="btn btn-secondary btn-sm" onclick="toggleSolvePanel()">🧩 Resolver acertijo / reto</button>
+            <span id="solvedStatusLabel" style="font-size:0.8rem; font-weight:800; color:#15803D; align-self:center;"></span>
+          </div>
+
+          <div id="solvePanel" class="solve-panel hidden"></div>
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button id="btnRevealProgressive" class="btn btn-outline btn-sm" onclick="revealProgressiveClue()">🔍 Revelar más pista</button>
           <button id="btnPlayVoice" class="btn btn-secondary btn-sm hidden" onclick="playClueVoice()">🎙️ Escuchar mensaje de voz</button>
           <button class="btn btn-outline btn-sm" onclick="speakClueTTS()">🔊 Leer en voz alta</button>
           <button id="btnBuyExtraHint" class="btn btn-outline btn-sm hidden" onclick="buyExtraHint()">💡 Ayuda (5 🪙)</button>
@@ -756,6 +830,13 @@
         <div id="radarFeedback" style="font-size:0.86rem; font-weight:700; color:var(--text);">
           Toca la habitación o zona del patio donde estás parado.
         </div>
+      </div>
+    </div>
+
+    <div class="card" id="completedLogCard">
+      <h3>📜 Bitácora de Misiones Completadas</h3>
+      <div id="completedLogList">
+        <div style="font-size:0.82rem; color:var(--muted);">Aún no hay misiones cerradas. ¡Completa una ruta para registrar tu logro!</div>
       </div>
     </div>
   </section>
@@ -888,12 +969,13 @@
     <h2>¡Tesoro Encontrado!</h2>
     <p id="victoryMessage" style="font-size:1.05rem; font-weight:700; color:var(--primary);"></p>
     <div id="victorySummaryBox" class="summary-box"></div>
-    <button class="btn btn-primary" onclick="restartMission()">🔄 Jugar de nuevo</button>
+    <button class="btn btn-primary" onclick="restartMission()">🔄 Repetir misión</button>
+    <button class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeModal('victoryModal'); switchMode('parents');">📖 Cambiar historia o editar</button>
   </div>
 </div>
 
 <script>
-  const STORAGE_KEY = 'buscatesoro_guia_v4';
+  const STORAGE_KEY = 'buscatesoro_guia_v5';
 
   const appConfig = {
     isPro: false,
@@ -913,9 +995,9 @@
       title: '🗺️ El Mapa Perdido del Living',
       prize: 'Cofre del Capitán 🏴‍☠️',
       clues: [
-        { text: 'El Capitán Barnaby dejó su bitácora cerca del sofá o la mesa del living.', x: 74, y: 83, env: 'indoor', challengeId: 'pirate', customChallenge: '', extraHint: 'Revisa bajo o junto a un cojín o mesa baja.', photo: null, audio: null },
-        { text: '¡Buena pista! Ahora revisa en el baño o junto a una toalla.', x: 71, y: 52, env: 'indoor', challengeId: 'color', customChallenge: '', extraHint: 'Mira a la altura de tus manos cerca del lavamanos o toallero.', photo: null, audio: null },
-        { text: '¡Última parada antes del botín! Mira hacia el quincho o terraza.', x: 82, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', extraHint: 'Revisa en la zona exterior sin tocar cosas calientes.', photo: null, audio: null }
+        { text: 'El Capitán Barnaby dejó su bitácora cerca del sofá o la mesa del living.', x: 74, y: 83, env: 'indoor', challengeId: 'pirate', customChallenge: '', customAnswer: '', extraHint: 'Revisa bajo o junto a un cojín o mesa baja.', photo: null, audio: null },
+        { text: '¡Buena pista! Ahora revisa en el baño o junto a una toalla.', x: 71, y: 52, env: 'indoor', challengeId: 'color', customChallenge: '', customAnswer: '', extraHint: 'Mira a la altura de tus manos cerca del lavamanos o toallero.', photo: null, audio: null },
+        { text: '¡Última parada antes del botín! Mira hacia el quincho o terraza.', x: 82, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa en la zona exterior sin tocar cosas calientes.', photo: null, audio: null }
       ]
     },
     {
@@ -923,9 +1005,9 @@
       title: '🌿 Expedición al Patio y Quincho',
       prize: 'Linterna de Explorador 🔦',
       clues: [
-        { text: 'Sal al patio o jardín y busca cerca del pasto o las plantas.', x: 32, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', extraHint: 'Busca cerca de una maceta, árbol o borde del pasto.', photo: null, audio: null },
-        { text: 'Cruza hacia el quincho o terraza y revisa con cuidado.', x: 82, y: 18, env: 'outdoor', challengeId: 'shade_find', customChallenge: '', extraHint: 'Mira en un sector con sombra o sobre una banca.', photo: null, audio: null },
-        { text: 'Vuelve al interior por el pasillo o dormitorio para hallar la pista final.', x: 40, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', extraHint: 'Revisa cerca de la cama o al costado del clóset.', photo: null, audio: null }
+        { text: 'Sal al patio o jardín y busca cerca del pasto o las plantas.', x: 32, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca cerca de una maceta, árbol o borde del pasto.', photo: null, audio: null },
+        { text: 'Cruza hacia el quincho o terraza y revisa con cuidado.', x: 82, y: 18, env: 'outdoor', challengeId: 'shade_find', customChallenge: '', customAnswer: '', extraHint: 'Mira en un sector con sombra o sobre una banca.', photo: null, audio: null },
+        { text: 'Vuelve al interior por el pasillo o dormitorio para hallar la pista final.', x: 40, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de la cama o al costado del clóset.', photo: null, audio: null }
       ]
     },
     {
@@ -933,33 +1015,33 @@
       title: '🧩 El Enigma de la Casa Misteriosa',
       prize: 'Medalla del Gran Navegante 🏅',
       clues: [
-        { text: 'Primer enigma: busca en el espacio donde se descansa o duerme.', x: 40, y: 52, env: 'indoor', challengeId: 'riddle_clock', customChallenge: '', extraHint: 'Es un dormitorio de la casa.', photo: null, audio: null },
-        { text: 'Segundo enigma: revisa en el living comedor alrededor de los asientos.', x: 74, y: 83, env: 'indoor', challengeId: 'riddle_dark', customChallenge: '', extraHint: 'Mira cerca del sofá o el comedor.', photo: null, audio: null },
-        { text: 'Enigma final: ve hacia el patio o la zona exterior para reclamar el tesoro.', x: 35, y: 18, env: 'outdoor', challengeId: 'speed15', customChallenge: '', extraHint: 'Es la zona verde o patio al aire libre.', photo: null, audio: null }
+        { text: 'Primer enigma: busca en el espacio donde se descansa o duerme.', x: 40, y: 52, env: 'indoor', challengeId: 'riddle_clock', customChallenge: '', customAnswer: '', extraHint: 'Es un dormitorio de la casa.', photo: null, audio: null },
+        { text: 'Segundo enigma: revisa en el living comedor alrededor de los asientos.', x: 74, y: 83, env: 'indoor', challengeId: 'riddle_dark', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca del sofá o el comedor.', photo: null, audio: null },
+        { text: 'Enigma final: ve hacia el patio o la zona exterior para reclamar el tesoro.', x: 35, y: 18, env: 'outdoor', challengeId: 'speed15', customChallenge: '', customAnswer: '', extraHint: 'Es la zona verde o patio al aire libre.', photo: null, audio: null }
       ]
     }
   ];
 
   const CHALLENGES_BY_AGE = {
     kids: [
-      { id: 'auto', label: '🎲 Reto peques (5–7 años)', text: 'Haz 5 saltos de rana en el lugar antes de buscar.' },
-      { id: 'jump5', label: '🦘 5 saltos de rana', text: 'Haz 5 saltos de rana en el lugar antes de buscar.' },
-      { id: 'color', label: '🎨 Tocar algo rojo', text: 'Toca algo de color rojo en este espacio y di su nombre.' },
-      { id: 'clap3', label: '👏 3 aplausos y girar', text: 'Da 3 aplausos y gira una vuelta completa.' },
-      { id: 'pirate', label: '🏴‍☠️ Saludo pirata', text: 'Di "¡Arrr, tesoro a la vista!" con voz de capitán pirata.' },
-      { id: 'plant_spot', label: '🌳 Junto a una planta o árbol', text: 'En el patio o jardín: acércate a una planta, maceta o árbol y observa a su alrededor.' },
-      { id: 'shade_find', label: '☀️ Buscar a la sombra', text: 'Busca en un rincón con sombra o junto a una pared fresca.' },
-      { id: 'custom', label: '✏️ Reto personalizado de papás', text: 'Reto especial preparado por papás.' }
+      { id: 'auto', label: '🎲 Reto peques (5–7 años)', text: 'Haz 5 saltos de rana en el lugar antes de buscar.', isRiddle: false },
+      { id: 'jump5', label: '🦘 5 saltos de rana', text: 'Haz 5 saltos de rana en el lugar antes de buscar.', isRiddle: false },
+      { id: 'color', label: '🎨 Tocar algo rojo', text: 'Toca algo de color rojo en este espacio y di su nombre.', isRiddle: false },
+      { id: 'clap3', label: '👏 3 aplausos y girar', text: 'Da 3 aplausos y gira una vuelta completa.', isRiddle: false },
+      { id: 'pirate', label: '🏴‍☠️ Saludo pirata', text: 'Di "¡Arrr, tesoro a la vista!" con voz de capitán pirata.', isRiddle: false },
+      { id: 'plant_spot', label: '🌳 Junto a una planta o árbol', text: 'En el patio o jardín: acércate a una planta, maceta o árbol y observa a su alrededor.', isRiddle: false },
+      { id: 'shade_find', label: '☀️ Buscar a la sombra', text: 'Busca en un rincón con sombra o junto a una pared fresca.', isRiddle: false },
+      { id: 'custom', label: '✏️ Reto / acertijo personalizado', text: 'Reto o acertijo especial preparado por papás.', isRiddle: true }
     ],
     older: [
-      { id: 'auto', label: '🎲 Reto grandes (8–12 años)', text: 'Acertijo: Tengo agua pero no bebo, y espejo pero no me peino. ¿Qué espacio es?' },
-      { id: 'riddle_clock', label: '🧩 Acertijo del reloj', text: 'Acertijo: Tengo agujas pero no coso, tengo números pero no cuento. ¿Qué soy?' },
-      { id: 'riddle_dark', label: '🧩 Acertijo de la oscuridad', text: 'Acertijo: Mientras más grande soy, menos se ve. ¿Qué soy?' },
-      { id: 'speed15', label: '⏱️ Reto exprés (15 seg)', text: 'Encuentra y nombra 2 objetos pequeños en este espacio en 15 segundos.' },
-      { id: 'code3', label: '🔐 Código de pasos', text: 'Da 2 pasos adelante, 1 atrás y revisa con calma alrededor.' },
-      { id: 'plant_spot', label: '🌿 Pista botánica exterior', text: 'Observa el patio/jardín: revisa cerca de hojas, ramas o macetas sin arrancar nada.' },
-      { id: 'shade_find', label: '🌤️ Rincón de sombra', text: 'Busca en la zona de sombra o junto a la terraza/quincho.' },
-      { id: 'custom', label: '✏️ Reto / acertijo personalizado', text: 'Acertijo o reto especial escrito por papás.' }
+      { id: 'auto', label: '🎲 Acertijo: agua y espejo', text: 'Acertijo: Tengo agua pero no bebo, y espejo pero no me peino. ¿Qué espacio es?', isRiddle: true, options: ['El baño', 'El patio', 'El clóset'], answer: 'El baño' },
+      { id: 'riddle_clock', label: '🧩 Acertijo del reloj', text: 'Acertijo: Tengo agujas pero no coso, tengo números pero no cuento. ¿Qué soy?', isRiddle: true, options: ['Un reloj', 'Una planta', 'Un cojín'], answer: 'Un reloj' },
+      { id: 'riddle_dark', label: '🧩 Acertijo de la oscuridad', text: 'Acertijo: Mientras más grande soy, menos se ve. ¿Qué soy?', isRiddle: true, options: ['La oscuridad', 'El sol', 'El pasto'], answer: 'La oscuridad' },
+      { id: 'speed15', label: '⏱️ Reto exprés (15 seg)', text: 'Encuentra y nombra 2 objetos pequeños en este espacio en 15 segundos.', isRiddle: false },
+      { id: 'code3', label: '🔐 Código de pasos', text: 'Da 2 pasos adelante, 1 atrás y revisa con calma alrededor.', isRiddle: false },
+      { id: 'plant_spot', label: '🌿 Pista botánica exterior', text: 'Observa el patio/jardín: revisa cerca de hojas, ramas o macetas sin arrancar nada.', isRiddle: false },
+      { id: 'shade_find', label: '🌤️ Rincón de sombra', text: 'Busca en la zona de sombra o junto a la terraza/quincho.', isRiddle: false },
+      { id: 'custom', label: '✏️ Reto / acertijo personalizado', text: 'Acertijo o reto especial escrito por papás.', isRiddle: true }
     ]
   };
 
@@ -992,9 +1074,9 @@
         name: 'Explorador 1',
         step: 0,
         clues: [
-          { text: `En ${houseTitle}: empieza buscando en el living comedor.`, x: startA.x, y: startA.y, env: 'indoor', challengeId: 'auto', customChallenge: '', extraHint: 'Mira cerca del sofá o la mesa principal.', photo: null, audio: null },
-          { text: `En ${houseTitle}: revisa cerca del baño o junto a la toalla.`, x: 71, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', extraHint: 'Revisa a la altura de tus manos sin mojar nada.', photo: null, audio: null },
-          { text: `¡Último paso en ${houseTitle}! Mira hacia el patio o terraza.`, x: 35, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', extraHint: 'Busca al aire libre cerca de plantas o sombra.', photo: null, audio: null }
+          { text: `En ${houseTitle}: empieza buscando en el living comedor.`, x: startA.x, y: startA.y, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca del sofá o la mesa principal.', photo: null, audio: null },
+          { text: `En ${houseTitle}: revisa cerca del baño o junto a la toalla.`, x: 71, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa a la altura de tus manos sin mojar nada.', photo: null, audio: null },
+          { text: `¡Último paso en ${houseTitle}! Mira hacia el patio o terraza.`, x: 35, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca al aire libre cerca de plantas o sombra.', photo: null, audio: null }
         ]
       },
       {
@@ -1002,8 +1084,8 @@
         name: 'Explorador 2',
         step: 0,
         clues: [
-          { text: `Ruta 2 en ${houseTitle}: sal al patio y busca cerca del pasto.`, x: startB.x, y: startB.y, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', extraHint: 'Revisa cerca del borde del pasto o macetas.', photo: null, audio: null },
-          { text: `Ruta 2 en ${houseTitle}: revisa en el dormitorio o pasillo.`, x: 40, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', extraHint: 'Mira alrededor de la cama o cerca de la puerta.', photo: null, audio: null }
+          { text: `Ruta 2 en ${houseTitle}: sal al patio y busca cerca del pasto.`, x: startB.x, y: startB.y, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca del borde del pasto o macetas.', photo: null, audio: null },
+          { text: `Ruta 2 en ${houseTitle}: revisa en el dormitorio o pasillo.`, x: 40, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira alrededor de la cama o cerca de la puerta.', photo: null, audio: null }
         ]
       }
     ];
@@ -1018,6 +1100,7 @@
     timerSeconds: 45,
     unlockedCharacters: ['barnaby'],
     equippedCharacter: 'barnaby',
+    completedLogs: [],
     activeMapId: 'map_home',
     maps: {
       map_home: {
@@ -1055,6 +1138,11 @@
   let timerInterval = null;
   let currentStepScored = false;
   let extraHintUnlockedForStep = false;
+  let progressiveStage = 0;
+  let solvedStepsSet = {};
+  let envFilter = 'all';
+  let activeEventText = '';
+  let logRecordedForCurrentFinish = false;
 
   function getPlayerLevel() {
     return Math.max(1, 1 + Math.floor((appData.xp || 0) / 20));
@@ -1092,18 +1180,214 @@
     getActivePlayer().step = val;
   }
 
-  function getChallengeTextForClue(clue) {
+  function getChallengeObjForClue(clue) {
     const cid = clue.challengeId || 'auto';
-    if (cid === 'custom' && clue.customChallenge && clue.customChallenge.trim()) {
-      return clue.customChallenge.trim();
-    }
     const list = CHALLENGES_BY_AGE[appConfig.ageGroup] || CHALLENGES_BY_AGE.kids;
     const found = list.find(c => c.id === cid) || list[0];
-    return found.text;
+    if (cid === 'custom') {
+      return {
+        ...found,
+        text: (clue.customChallenge && clue.customChallenge.trim()) || found.text,
+        answer: (clue.customAnswer && clue.customAnswer.trim()) || ''
+      };
+    }
+    return found;
+  }
+
+  function getChallengeTextForClue(clue) {
+    return getChallengeObjForClue(clue).text;
   }
 
   function getEquippedCharacter() {
     return PIRATE_CHARACTERS.find(c => c.id === appData.equippedCharacter) || PIRATE_CHARACTERS[0];
+  }
+
+  function setEnvFilter(mode, btnEl) {
+    envFilter = mode;
+    document.querySelectorAll('.prize-banner .pill-tab').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    renderKidsView();
+  }
+
+  function getEffectiveClues(player) {
+    if (envFilter === 'all') return player.clues;
+    const filtered = player.clues.filter(c => {
+      const z = getZoneAt(c.x, c.y);
+      const isOut = (c.env === 'outdoor') || (z && z.type !== 'indoor');
+      return envFilter === 'outdoor' ? isOut : !isOut;
+    });
+    return filtered.length ? filtered : player.clues;
+  }
+
+  function revealProgressiveClue() {
+    const player = getActivePlayer();
+    const cluesList = getEffectiveClues(player);
+    const clue = cluesList[getCurrentStep()];
+    if (!clue) return;
+    progressiveStage++;
+    const z = getZoneAt(clue.x, clue.y);
+    const box = document.getElementById('extraHintBox');
+    if (progressiveStage === 1) {
+      box.textContent = `🔍 Detalle extra: ${clue.extraHint || (z ? `Busca con calma en ${z.name}.` : 'Mira el marcador en el plano.')}`;
+    } else {
+      box.textContent = `🧭 Pista completa: ve a ${z ? z.name : 'la zona marcada'} y revisa cerca de bordes, mesas o plantas.`;
+    }
+    box.classList.remove('hidden');
+    playRadarTone('warm');
+  }
+
+  function toggleSolvePanel() {
+    const panel = document.getElementById('solvePanel');
+    panel.classList.toggle('hidden');
+    if (!panel.classList.contains('hidden')) {
+      renderSolvePanel();
+    }
+  }
+
+  function renderSolvePanel() {
+    const player = getActivePlayer();
+    const step = getCurrentStep();
+    const cluesList = getEffectiveClues(player);
+    const clue = cluesList[step];
+    const panel = document.getElementById('solvePanel');
+    if (!clue) return;
+
+    const chObj = getChallengeObjForClue(clue);
+    const stepKey = `${appData.activeMapId}_${player.id}_${step}`;
+    const alreadySolved = !!solvedStepsSet[stepKey];
+
+    if (alreadySolved) {
+      panel.innerHTML = `<div style="font-size:0.84rem; font-weight:800; color:#15803D;">✅ ¡Acierto registrado para esta pista!</div>`;
+      return;
+    }
+
+    if (chObj.options && chObj.options.length) {
+      const btnsHtml = chObj.options.map(opt =>
+        `<button class="option-chip-btn" onclick="checkMultipleChoice('${opt.replace(/'/g, "\\'")}', '${chObj.answer.replace(/'/g, "\\'")}', this)">${opt}</button>`
+      ).join('');
+      panel.innerHTML = `<div style="font-size:0.82rem; font-weight:700;">Elige la respuesta correcta:</div>${btnsHtml}`;
+      return;
+    }
+
+    if (chObj.answer) {
+      panel.innerHTML = `
+        <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">Escribe tu respuesta:</div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="textRiddleInput" placeholder="Tu respuesta..." style="margin-top:0;" />
+          <button class="btn btn-secondary btn-sm" onclick="checkTextAnswer('${chObj.answer.replace(/'/g, "\\'")}')">Responder</button>
+        </div>
+        <div id="textAnswerFeedback" style="font-size:0.8rem; font-weight:700; margin-top:6px;"></div>
+      `;
+      return;
+    }
+
+    panel.innerHTML = `
+      <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">¿Ya completaste este reto?</div>
+      <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="markChallengeSolved()">🎯 ¡Listo, reto completado! (+10 🪙)</button>
+    `;
+  }
+
+  function markChallengeSolved() {
+    const player = getActivePlayer();
+    const step = getCurrentStep();
+    const stepKey = `${appData.activeMapId}_${player.id}_${step}`;
+    if (solvedStepsSet[stepKey]) return;
+    solvedStepsSet[stepKey] = true;
+    document.getElementById('solvedStatusLabel').textContent = '✅ ¡Reto resuelto!';
+    document.getElementById('solvePanel').innerHTML = `<div style="font-size:0.84rem; font-weight:800; color:#15803D;">🎉 ¡Reto superado! Ya puedes avanzar cuando llegues al lugar.</div>`;
+    if (appData.isPro) {
+      addXpAndCoins(10, 10);
+      renderCharactersShop();
+    }
+    updateMascot('hot', '¡Excelente! Reto resuelto con éxito.');
+    playRadarTone('hit');
+  }
+
+  function checkMultipleChoice(chosen, correct, btnEl) {
+    if (chosen === correct) {
+      btnEl.classList.add('correct');
+      markChallengeSolved();
+    } else {
+      btnEl.classList.add('wrong');
+      updateMascot('cold', 'Casi... prueba otra opción.');
+      playRadarTone('cold');
+    }
+  }
+
+  function checkTextAnswer(correct) {
+    const val = (document.getElementById('textRiddleInput').value || '').trim().toLowerCase();
+    const fb = document.getElementById('textAnswerFeedback');
+    if (!val) return;
+    if (val.includes(correct.toLowerCase())) {
+      fb.style.color = '#15803D';
+      fb.textContent = '¡Correcto!';
+      markChallengeSolved();
+    } else {
+      fb.style.color = '#DC2626';
+      fb.textContent = 'Aún no coincide, ¡intenta otra pista o palabra!';
+      playRadarTone('cold');
+    }
+  }
+
+  function triggerRandomEvent() {
+    const banner = document.getElementById('eventBanner');
+    if (!appData.isPro) {
+      banner.classList.add('hidden');
+      return;
+    }
+    const roll = Math.random();
+    if (roll < 0.25) {
+      addXpAndCoins(5, 5);
+      activeEventText = '🌬️ ¡Evento sorpresa! Viento a favor: ganaste +5 monedas pirata extra.';
+      banner.textContent = activeEventText;
+      banner.classList.remove('hidden');
+    } else if (roll < 0.45 && Number(appData.timerSeconds) > 0) {
+      remainingTime += 15;
+      document.getElementById('clueTimerSeconds').textContent = remainingTime;
+      activeEventText = '⚓ ¡Evento sorpresa! Calma de mar: +15 segundos en el temporizador.';
+      banner.textContent = activeEventText;
+      banner.classList.remove('hidden');
+    } else {
+      activeEventText = '';
+      banner.classList.add('hidden');
+    }
+  }
+
+  function recordCompletedMission(prizeName, playerName, mapTitle) {
+    if (logRecordedForCurrentFinish) return;
+    logRecordedForCurrentFinish = true;
+    const entry = {
+      title: `${mapTitle} (${playerName})`,
+      prize: prizeName,
+      level: getPlayerLevel(),
+      coins: appData.coins || 0,
+      date: new Date().toLocaleDateString('es-CL')
+    };
+    appData.completedLogs = [entry, ...(appData.completedLogs || [])].slice(0, 8);
+    persistData();
+    renderCompletedLog();
+  }
+
+  function renderCompletedLog() {
+    const box = document.getElementById('completedLogList');
+    if (!box) return;
+    const logs = appData.completedLogs || [];
+    if (!logs.length) {
+      box.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Aún no hay misiones cerradas. ¡Completa una ruta para registrar tu logro!</div>`;
+      return;
+    }
+    box.innerHTML = logs.map(item => `
+      <div class="log-item">
+        <div>
+          <strong>${item.title}</strong><br>
+          <span style="color:var(--muted);">🏆 ${item.prize} · ⭐ Nv.${item.level}</span>
+        </div>
+        <div style="text-align:right; font-weight:800; color:#92400E;">
+          🪙 ${item.coins}<br>
+          <span style="font-size:0.72rem; color:var(--muted);">${item.date}</span>
+        </div>
+      </div>
+    `).join('');
   }
 
   function renderPresetStoriesSelect() {
@@ -1133,6 +1417,7 @@
 
     player.clues = story.clues.slice(0, limit).map(c => ({ ...c }));
     player.step = 0;
+    logRecordedForCurrentFinish = false;
 
     persistData();
     renderCluesEditor();
@@ -1167,7 +1452,7 @@
 
   function buyExtraHint() {
     if (!appData.isPro || extraHintUnlockedForStep) return;
-    const clue = getActivePlayer().clues[getCurrentStep()];
+    const clue = getEffectiveClues(getActivePlayer())[getCurrentStep()];
     if (!clue) return;
     const cost = 5;
     if ((appData.coins || 0) < cost) {
@@ -1192,6 +1477,7 @@
     clearInterval(timerInterval);
     currentStepScored = false;
     extraHintUnlockedForStep = false;
+    progressiveStage = 0;
     const badge = document.getElementById('clueTimerBadge');
     const secSpan = document.getElementById('clueTimerSeconds');
     const configured = Number(appData.timerSeconds) || 0;
@@ -1254,7 +1540,7 @@
     const charObj = getEquippedCharacter();
     const phrases = [
       `${charObj.emoji} ${charObj.name}: toca una habitación o zona del patio en el plano para ver el radar.`,
-      `${charObj.emoji} ¡Gana monedas y sube de nivel para desbloquear nuevos compañeros!`,
+      `${charObj.emoji} ¡Resuelve acertijos, gana monedas y sube de nivel para desbloquear compañeros!`,
       `${charObj.emoji} ¡A la carga! Todos los exploradores van por el mismo premio final.`
     ];
     const msg = phrases[pirateTapCount % phrases.length];
@@ -1342,6 +1628,7 @@
             ? parsed.unlockedCharacters
             : ['barnaby'],
           equippedCharacter: parsed.equippedCharacter || 'barnaby',
+          completedLogs: Array.isArray(parsed.completedLogs) ? parsed.completedLogs : [],
           maps: {
             ...appData.maps,
             ...(parsed.maps || {})
@@ -1434,6 +1721,7 @@
   function renderBlueprint(containerId, isParent) {
     const map = getCurrentMap();
     const player = getActivePlayer();
+    const cluesList = isParent ? player.clues : getEffectiveClues(player);
     const step = getCurrentStep();
     const container = document.getElementById(containerId);
     container.innerHTML = '';
@@ -1475,7 +1763,7 @@
     svg.setAttribute('viewBox', '0 0 100 100');
     svg.setAttribute('preserveAspectRatio', 'none');
 
-    const pts = [...player.clues.map(c => `${c.x},${c.y}`), `${map.treasurePos.x},${map.treasurePos.y}`];
+    const pts = [...cluesList.map(c => `${c.x},${c.y}`), `${map.treasurePos.x},${map.treasurePos.y}`];
     const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
     poly.setAttribute('points', pts.join(' '));
     poly.setAttribute('fill', 'none');
@@ -1485,7 +1773,7 @@
     svg.appendChild(poly);
     container.appendChild(svg);
 
-    player.clues.forEach((clue, idx) => {
+    cluesList.forEach((clue, idx) => {
       const pin = document.createElement('div');
       pin.style.left = clue.x + '%';
       pin.style.top = clue.y + '%';
@@ -1508,7 +1796,7 @@
       container.appendChild(pin);
     });
 
-    if (isParent || step >= player.clues.length) {
+    if (isParent || step >= cluesList.length) {
       const tPin = document.createElement('div');
       tPin.className = 'pin pin-treasure';
       tPin.style.left = map.treasurePos.x + '%';
@@ -1620,14 +1908,16 @@
   function renderKidsView() {
     const map = getCurrentMap();
     const player = getActivePlayer();
+    const cluesList = getEffectiveClues(player);
     const step = getCurrentStep();
-    const total = player.clues.length;
+    const total = cluesList.length;
     const prizeName = appData.sharedPrize || map.treasureName;
     const charObj = getEquippedCharacter();
     const levelNum = getPlayerLevel();
 
     renderKidsProBar();
     renderCharactersShop();
+    renderCompletedLog();
     document.getElementById('pirateCoinsCount').textContent = appData.coins || 0;
     document.getElementById('playerLevelCount').textContent = levelNum;
     document.getElementById('sharedPrizeBannerText').textContent = prizeName;
@@ -1636,9 +1926,11 @@
     if (step >= total) {
       clearInterval(timerInterval);
       document.getElementById('clueTimerBadge').classList.add('hidden');
+      recordCompletedMission(prizeName, player.name, map.title);
       document.getElementById('victoryMessage').textContent = `¡${player.name} encontró el premio: ${prizeName}!`;
       document.getElementById('victorySummaryBox').innerHTML = `
         <div>🏆 Premio común: ${prizeName}</div>
+        <div>🧭 Pistas completadas: ${total} en ${map.title}</div>
         <div>⭐ Nivel alcanzado: ${levelNum}</div>
         <div>🪙 Botín actual: ${appData.coins || 0} monedas pirata</div>
         <div>🎭 Guía de la aventura: ${charObj.emoji} ${charObj.name}</div>
@@ -1650,9 +1942,10 @@
       return;
     }
 
-    const clue = player.clues[step];
+    const clue = cluesList[step];
     const targetZone = getZoneAt(clue.x, clue.y);
     const isOutdoor = (clue.env === 'outdoor') || (targetZone && targetZone.type !== 'indoor');
+    const stepKey = `${appData.activeMapId}_${player.id}_${step}`;
 
     document.getElementById('missionProgressBadge').textContent = `${appData.isPro ? player.name + ' · ' : ''}Pista ${step + 1} de ${total}`;
     const envBadge = document.getElementById('clueEnvBadge');
@@ -1686,6 +1979,8 @@
       drop.appendChild(opt);
     });
     document.getElementById('challengeText').textContent = getChallengeTextForClue(clue);
+    document.getElementById('solvedStatusLabel').textContent = solvedStepsSet[stepKey] ? '✅ Resuelto' : '';
+    document.getElementById('solvePanel').classList.add('hidden');
 
     const btnVoice = document.getElementById('btnPlayVoice');
     if (clue.audio) btnVoice.classList.remove('hidden');
@@ -1707,20 +2002,22 @@
       step === total - 1 ? '🎁 ¡Encontré el Tesoro!' : '✅ ¡Ya llegué aquí! Siguiente pista';
 
     startClueTimer();
+    triggerRandomEvent();
     renderBlueprint('kidsBlueprint', false);
   }
 
   function onKidChallengeChange(val) {
-    const clue = getActivePlayer().clues[getCurrentStep()];
+    const clue = getEffectiveClues(getActivePlayer())[getCurrentStep()];
     if (!clue) return;
     clue.challengeId = val;
     document.getElementById('challengeText').textContent = getChallengeTextForClue(clue);
+    document.getElementById('solvePanel').classList.add('hidden');
     persistData();
   }
 
   function handleKidZoneTap(zone) {
     const map = getCurrentMap();
-    const player = getActivePlayer();
+    const cluesList = getEffectiveClues(getActivePlayer());
     const step = getCurrentStep();
     const cx = zone.x + zone.w / 2;
     const cy = zone.y + zone.h / 2;
@@ -1741,7 +2038,7 @@
       return;
     }
 
-    const target = player.clues[step] || map.treasurePos;
+    const target = cluesList[step] || map.treasurePos;
     const targetZone = getZoneAt(target.x, target.y);
 
     if (targetZone && targetZone.id === zone.id) {
@@ -1800,18 +2097,20 @@
   function restartMission() {
     setCurrentStep(0);
     kidPlayerPos = null;
+    solvedStepsSet = {};
+    logRecordedForCurrentFinish = false;
     closeModal('victoryModal');
     persistData();
     renderKidsView();
   }
 
   function playClueVoice() {
-    const clue = getActivePlayer().clues[getCurrentStep()];
+    const clue = getEffectiveClues(getActivePlayer())[getCurrentStep()];
     if (clue && clue.audio) new Audio(clue.audio).play();
   }
 
   function speakClueTTS() {
-    const clue = getActivePlayer().clues[getCurrentStep()];
+    const clue = getEffectiveClues(getActivePlayer())[getCurrentStep()];
     if ('speechSynthesis' in window && clue) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(clue.text);
@@ -1821,7 +2120,7 @@
   }
 
   function openPhotoModal() {
-    const clue = getActivePlayer().clues[getCurrentStep()];
+    const clue = getEffectiveClues(getActivePlayer())[getCurrentStep()];
     if (clue && clue.photo) {
       document.getElementById('zoomedImg').src = clue.photo;
       document.getElementById('photoZoomModal').classList.add('open');
@@ -1932,8 +2231,8 @@
       name,
       step: 0,
       clues: [
-        { text: `Ruta de ${name} en ${map.title}: revisa el baño o el living.`, x: 71, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', extraHint: 'Mira cerca de la toalla o el sofá.', photo: null, audio: null },
-        { text: `Siguiente paso de ${name}: mira hacia el patio.`, x: 35, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', extraHint: 'Revisa cerca de plantas o sombra en el patio.', photo: null, audio: null }
+        { text: `Ruta de ${name} en ${map.title}: revisa el baño o el living.`, x: 71, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca de la toalla o el sofá.', photo: null, audio: null },
+        { text: `Siguiente paso de ${name}: mira hacia el patio.`, x: 35, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de plantas o sombra en el patio.', photo: null, audio: null }
       ]
     });
     map.activePlayerId = id;
@@ -2092,7 +2391,7 @@
       alert(`En plan ${appData.isPro ? 'Pro' : 'Gratis'} el máximo es ${maxClues} pistas por jugador.`);
       return;
     }
-    player.clues.push({ text: 'Nueva pista en casa...', x: 50, y: 50, env: 'indoor', challengeId: 'auto', customChallenge: '', extraHint: '', photo: null, audio: null });
+    player.clues.push({ text: 'Nueva pista en casa...', x: 50, y: 50, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: '', photo: null, audio: null });
     renderCluesEditor();
     renderBlueprint('parentsBlueprint', true);
     if (editorSubTab === 'markers') renderMarkersBar();
@@ -2152,13 +2451,19 @@
           </div>
         </div>
         ${(clue.challengeId === 'custom') ? `
-          <div style="margin-top:6px;">
-            <label style="font-size:0.78rem; font-weight:700; color:var(--muted);">✏️ Texto de reto o acertijo personalizado:</label>
-            <input type="text" value="${clue.customChallenge || ''}" placeholder="Ej: Acertijo o reto que tú elijas..." onchange="getActivePlayer().clues[${idx}].customChallenge = this.value" />
+          <div class="grid-2" style="margin-top:6px;">
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; color:var(--muted);">✏️ Acertijo o reto personalizado:</label>
+              <input type="text" value="${clue.customChallenge || ''}" placeholder="Ej: ¿Qué guarda frío la comida?" onchange="getActivePlayer().clues[${idx}].customChallenge = this.value" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; color:var(--muted);">🗝️ Respuesta clave (opcional):</label>
+              <input type="text" value="${clue.customAnswer || ''}" placeholder="Ej: refrigerador" onchange="getActivePlayer().clues[${idx}].customAnswer = this.value" />
+            </div>
           </div>
         ` : ''}
         <div style="margin-top:6px;">
-          <label style="font-size:0.78rem; font-weight:700; color:var(--muted);">💡 Ayuda extra opcional (se desbloquea con 5 monedas):</label>
+          <label style="font-size:0.78rem; font-weight:700; color:var(--muted);">💡 Ayuda extra opcional (pista progresiva / 5 monedas):</label>
           <input type="text" value="${clue.extraHint || ''}" placeholder="Ej: Mira debajo o cerca de la planta..." onchange="getActivePlayer().clues[${idx}].extraHint = this.value" />
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
@@ -2302,6 +2607,8 @@
       m.players.forEach(p => { p.step = 0; });
     });
     kidPlayerPos = null;
+    solvedStepsSet = {};
+    logRecordedForCurrentFinish = false;
     persistData();
     switchMode('kids');
   }
