@@ -285,6 +285,42 @@
       50% { transform: translateY(-4px); }
     }
 
+    @keyframes talkBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.09) rotate(-4deg); }
+      50% { transform: scale(1.04) rotate(4deg); }
+      75% { transform: scale(1.09) rotate(-3deg); }
+    }
+
+    .toy-talking {
+      animation: talkBounce 0.45s infinite ease-in-out;
+    }
+
+    .toy-speaker-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #F5F3FF, #FCE7F3);
+      border: 2px solid #C084FC;
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .toy-avatar-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #A855F7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(168, 85, 247, 0.2);
+    }
+
     .mascot-dialogue {
       font-size: 0.9rem;
       font-weight: 700;
@@ -557,6 +593,12 @@
     .btn-secondary {
       background: var(--secondary);
       color: white;
+    }
+
+    .btn-voice-toy {
+      background: linear-gradient(135deg, #9333EA, #EC4899);
+      color: white;
+      box-shadow: 0 4px 12px rgba(147, 51, 234, 0.28);
     }
 
     .btn-outline {
@@ -876,7 +918,7 @@
 
     <div class="prize-banner">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div><strong>🏆 Premio final común:</strong> <span id="sharedPrizeBannerText">Peluche Explorador 🧸</span></div>
+        <div><strong>🏆 Premio final común:</strong> <span id="sharedPrizeBannerText">Peluche Rescatado 🧸🎉</span></div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
         <button id="filterAllBtn" class="pill-tab active" onclick="setEnvFilter('all', this)">🗺️ Todas las pistas</button>
@@ -918,6 +960,21 @@
       </div>
 
       <div class="clue-hero">
+        <!-- TARJETA DE JUGUETE / PELUCHE QUE HABLA -->
+        <div id="toySpeakerCard" class="toy-speaker-card">
+          <div id="toySpeakerAvatar" class="toy-avatar-circle">🧸</div>
+          <div style="flex:1;">
+            <div style="font-size:0.76rem; font-weight:800; color:#7E22CE; text-transform:uppercase; letter-spacing:0.4px;" id="toySpeakerRoleLabel">
+              Pista hablada por:
+            </div>
+            <div style="font-size:1rem; font-weight:900; color:#4C1D95;" id="toySpeakerName">Peluche Explorador</div>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="btnPlayVoice" class="btn btn-voice-toy btn-sm hidden" onclick="playClueVoice()">🎙️ Escuchar voz del juguete</button>
+              <button class="btn btn-outline btn-sm" style="background:#FFFFFF;" onclick="speakClueTTS()">🔊 Leer mensaje</button>
+            </div>
+          </div>
+        </div>
+
         <div style="font-size:0.82rem; font-weight:800; color:#C2410C;" id="clueZoneHint">📍 Zona objetivo</div>
         <div class="clue-text" id="clueTextDisplay">Cargando pista...</div>
 
@@ -941,10 +998,8 @@
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <button class="btn btn-outline btn-sm" onclick="askCharacterAdvice()">💬 Preguntar al personaje</button>
+          <button class="btn btn-outline btn-sm" onclick="askCharacterAdvice()">💬 Preguntar al guía</button>
           <button id="btnRevealProgressive" class="btn btn-outline btn-sm" onclick="revealProgressiveClue()">🔍 Revelar más pista</button>
-          <button id="btnPlayVoice" class="btn btn-secondary btn-sm hidden" onclick="playClueVoice()">🎙️ Escuchar mensaje de voz</button>
-          <button class="btn btn-outline btn-sm" onclick="speakClueTTS()">🔊 Leer en voz alta</button>
           <button id="btnBuyExtraHint" class="btn btn-outline btn-sm hidden" onclick="buyExtraHint()">💡 Ayuda (5 🪙)</button>
         </div>
 
@@ -1069,7 +1124,7 @@
         </div>
         <div id="parentPlayerPills" class="pill-tabs" style="margin-bottom:8px;"></div>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="newPlayerNameInput" placeholder="Ej: Sofía, Mateo..." style="margin-top:0;" />
+          <input type="text" id="newPlayerNameInput" placeholder="Ej: Amelia, Mateo..." style="margin-top:0;" />
           <button class="btn btn-secondary btn-sm" onclick="addPlayerToHouse()">+ Jugador</button>
         </div>
       </div>
@@ -1105,8 +1160,11 @@
 
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="margin:0;">Pistas de la Misión</h3>
+        <h3 style="margin:0;">🎙️ Pistas y Voces de los Juguetes</h3>
         <button class="btn btn-outline btn-sm" onclick="addClue()">+ Pista</button>
+      </div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+        Elige qué juguete o peluche habla en cada pista, graba tu voz y selecciona el tono (Peluche, Villano o Normal).
       </div>
       <div id="cluesEditorContainer"></div>
     </div>
@@ -1165,7 +1223,29 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'buscatesoro_guia_v8';
+  const STORAGE_KEY = 'buscatesoro_guia_v9';
+
+  const TOY_SPEAKERS = [
+    { id: 'plush',   emoji: '🧸', name: 'Peluche Explorador', defaultPitch: 'cute' },
+    { id: 'unicorn', emoji: '🦄', name: 'Unicornio Mágico',   defaultPitch: 'cute' },
+    { id: 'villain', emoji: '🦹‍♂️', name: 'Villano del Desorden', defaultPitch: 'deep' },
+    { id: 'dragon',  emoji: '🐲', name: 'Dragón Guardián',    defaultPitch: 'deep' },
+    { id: 'captain', emoji: '🏴‍☠️', name: 'Capitán Pirata',     defaultPitch: 'normal' }
+  ];
+
+  const VOICE_PITCH_MODES = [
+    { id: 'cute',   label: '🧸 Voz de Peluche (aguda)', rate: 1.24, ttsPitch: 1.45 },
+    { id: 'normal', label: '🗣️ Voz Normal (papá/mamá)', rate: 1.0,  ttsPitch: 1.0 },
+    { id: 'deep',   label: '🦹‍♂️ Voz de Villano (grave)', rate: 0.82, ttsPitch: 0.72 }
+  ];
+
+  function getToySpeakerObj(speakerId) {
+    return TOY_SPEAKERS.find(t => t.id === speakerId) || TOY_SPEAKERS[0];
+  }
+
+  function getVoicePitchObj(pitchId) {
+    return VOICE_PITCH_MODES.find(v => v.id === pitchId) || VOICE_PITCH_MODES[0];
+  }
 
   const appConfig = {
     isPro: false,
@@ -1185,7 +1265,7 @@
       pants: '#1F2937',
       hair: '#292524',
       species: 'pirate',
-      phrase: '¡Arrr! ¡Completa los 5 accesorios de cada etapa para abrir el siguiente héroe!',
+      phrase: '¡Arrr! ¡Escucha la pista de los peluches y sigue el mapa!',
       accessories: [
         { id: 'b1', name: 'Sombrero capitán', slot: 'head', color: '#1F2937', accent: '#FACC15', cost: 5, reqLevel: 1 },
         { id: 'b2', name: 'Parche clásico', slot: 'eyes', color: '#111827', accent: '#94A3B8', cost: 5, reqLevel: 1 },
@@ -1245,7 +1325,7 @@
       pants: '#2563EB',
       hair: '#5C3A21',
       species: 'human',
-      phrase: '¡Hay una bota en mi serpiente... digo, hay tesoro cerca!',
+      phrase: '¡Hay una pista cerca, compañero!',
       accessories: [
         { id: 'v1', name: 'Sombrero vaquero', slot: 'head', color: '#92400E', accent: '#FDE68A', cost: 15, reqLevel: 4 },
         { id: 'v2', name: 'Pañuelo rojo', slot: 'chest', color: '#DC2626', accent: '#FCA5A5', cost: 16, reqLevel: 4 },
@@ -1438,9 +1518,9 @@
       title: '🧸 Rescate del Peluche Secuestrado (Villano)',
       prize: 'Peluche Rescatado 🧸🎉',
       clues: [
-        { text: '¡Je, je! El Villano del Desorden secuestró el peluche. Dicen que lo vieron por última vez cerca del living.', x: 74, y: 83, env: 'indoor', isDecoy: false, challengeId: 'pirate', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca del sofá o mesa baja y deja un peluche señuelo en la habitación.', stickerEmoji: '🧸', stickerTitle: 'Rastro del Living', stickerVoice: '¡Muy bien! Encontraste el primer rastro del peluche.', photo: null, audio: null },
-        { text: '¡Audio del villano! "El peluche pasó por la cocina antes de cambiar de escondite..."', x: 35, y: 83, env: 'indoor', isDecoy: false, challengeId: 'color', customChallenge: '', customAnswer: '', extraHint: 'Revisa con cuidado alrededor de la zona de cocina.', stickerEmoji: '🍳', stickerTitle: 'Pista de Cocina', stickerVoice: '¡Genial! Seguiste el rastro sin perder el ritmo.', photo: null, audio: null },
-        { text: '¡Última pista del villano! "Si quieres rescatarlo, ve hacia el patio o terraza..."', x: 82, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca al aire libre cerca de la terraza o plantas.', stickerEmoji: '🏆', stickerTitle: 'Héroe del Rescate', stickerVoice: '¡Misión cumplida! Rescataste al peluche.', photo: null, audio: null }
+        { speakerId: 'villain', voicePitch: 'deep', text: '¡Ja, ja! Soy el Villano del Desorden y escondí tu peluche. ¡Busca su primer rastro cerca del living!', x: 74, y: 83, env: 'indoor', isDecoy: false, challengeId: 'pirate', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca del sofá o mesa baja.', stickerEmoji: '🧸', stickerTitle: 'Rastro del Living', stickerVoice: '¡Muy bien! Encontraste el primer rastro del peluche.', photo: null, audio: null },
+        { speakerId: 'unicorn', voicePitch: 'cute', text: '¡Hola! Soy el Unicornio Mágico y vi pasar al peluche por la cocina rumbo al pasillo...', x: 35, y: 83, env: 'indoor', isDecoy: false, challengeId: 'color', customChallenge: '', customAnswer: '', extraHint: 'Revisa con cuidado alrededor de la zona de cocina.', stickerEmoji: '🦄', stickerTitle: 'Ayuda del Unicornio', stickerVoice: '¡Genial! Seguiste el rastro sin perder el ritmo.', photo: null, audio: null },
+        { speakerId: 'plush',   voicePitch: 'cute', text: '¡Ayuda, estoy aquí afuera! Ven hacia el patio o terraza para rescatarme...', x: 82, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca al aire libre cerca de la terraza o plantas.', stickerEmoji: '🏆', stickerTitle: 'Héroe del Rescate', stickerVoice: '¡Misión cumplida! Rescataste al peluche.', photo: null, audio: null }
       ]
     },
     {
@@ -1448,9 +1528,9 @@
       title: '🗺️ El Mapa Perdido del Living',
       prize: 'Cofre del Capitán 🏴‍☠️',
       clues: [
-        { text: 'El Capitán Barnaby dejó su bitácora cerca del sofá o la mesa del living.', x: 74, y: 83, env: 'indoor', isDecoy: false, challengeId: 'pirate', customChallenge: '', customAnswer: '', extraHint: 'Revisa bajo o junto a un cojín o mesa baja.', stickerEmoji: '🗺️', stickerTitle: 'Bitácora Hallada', stickerVoice: '¡Primera pista resuelta con éxito!', photo: null, audio: null },
-        { text: '¡Buena pista! Ahora revisa en el baño o junto a una toalla.', x: 71, y: 52, env: 'indoor', isDecoy: false, challengeId: 'color', customChallenge: '', customAnswer: '', extraHint: 'Mira a la altura de tus manos cerca del lavamanos o toallero.', stickerEmoji: '🛁', stickerTitle: 'Estampa del Baño', stickerVoice: '¡Buen avance en la búsqueda!', photo: null, audio: null },
-        { text: '¡Última parada antes del botín! Mira hacia el quincho o terraza.', x: 82, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa en la zona exterior sin tocar cosas calientes.', stickerEmoji: '🏴‍☠️', stickerTitle: 'Sello del Capitán', stickerVoice: '¡Ya estás a un paso del tesoro!', photo: null, audio: null }
+        { speakerId: 'captain', voicePitch: 'normal', text: 'El Capitán Barnaby dejó su bitácora cerca del sofá o la mesa del living.', x: 74, y: 83, env: 'indoor', isDecoy: false, challengeId: 'pirate', customChallenge: '', customAnswer: '', extraHint: 'Revisa bajo o junto a un cojín o mesa baja.', stickerEmoji: '🗺️', stickerTitle: 'Bitácora Hallada', stickerVoice: '¡Primera pista resuelta con éxito!', photo: null, audio: null },
+        { speakerId: 'unicorn', voicePitch: 'cute', text: '¡Buena pista! Ahora revisa en el baño o junto a una toalla.', x: 71, y: 52, env: 'indoor', isDecoy: false, challengeId: 'color', customChallenge: '', customAnswer: '', extraHint: 'Mira a la altura de tus manos cerca del lavamanos o toallero.', stickerEmoji: '🛁', stickerTitle: 'Estampa del Baño', stickerVoice: '¡Buen avance en la búsqueda!', photo: null, audio: null },
+        { speakerId: 'dragon',  voicePitch: 'deep', text: '¡Última parada antes del botín! Mira hacia el quincho o terraza.', x: 82, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa en la zona exterior sin tocar cosas calientes.', stickerEmoji: '🏴‍☠️', stickerTitle: 'Sello del Capitán', stickerVoice: '¡Ya estás a un paso del tesoro!', photo: null, audio: null }
       ]
     },
     {
@@ -1458,9 +1538,9 @@
       title: '🌿 Expedición al Patio y Quincho',
       prize: 'Linterna de Explorador 🔦',
       clues: [
-        { text: 'Sal al patio o jardín y busca cerca del pasto o las plantas.', x: 32, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca cerca de una maceta, árbol o borde del pasto.', stickerEmoji: '🌿', stickerTitle: 'Hoja del Jardín', stickerVoice: '¡Exploraste el patio como un profesional!', photo: null, audio: null },
-        { text: 'Cruza hacia el quincho o terraza y revisa con cuidado.', x: 82, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'shade_find', customChallenge: '', customAnswer: '', extraHint: 'Mira en un sector con sombra o sobre una banca.', stickerEmoji: '🔥', stickerTitle: 'Marca de Terraza', stickerVoice: '¡Excelente trabajo al aire libre!', photo: null, audio: null },
-        { text: 'Vuelve al interior por el pasillo o dormitorio para hallar la pista final.', x: 40, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de la cama o al costado del clóset.', stickerEmoji: '🔦', stickerTitle: 'Luz del Hogar', stickerVoice: '¡Gran regreso a la misión!', photo: null, audio: null }
+        { speakerId: 'plush',   voicePitch: 'cute', text: 'Sal al patio o jardín y busca cerca del pasto o las plantas.', x: 32, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca cerca de una maceta, árbol o borde del pasto.', stickerEmoji: '🌿', stickerTitle: 'Hoja del Jardín', stickerVoice: '¡Exploraste el patio como un profesional!', photo: null, audio: null },
+        { speakerId: 'dragon',  voicePitch: 'deep', text: 'Cruza hacia el quincho o terraza y revisa con cuidado.', x: 82, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'shade_find', customChallenge: '', customAnswer: '', extraHint: 'Mira en un sector con sombra o sobre una banca.', stickerEmoji: '🔥', stickerTitle: 'Marca de Terraza', stickerVoice: '¡Excelente trabajo al aire libre!', photo: null, audio: null },
+        { speakerId: 'unicorn', voicePitch: 'cute', text: 'Vuelve al interior por el pasillo o dormitorio para hallar la pista final.', x: 40, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de la cama o al costado del clóset.', stickerEmoji: '🔦', stickerTitle: 'Luz del Hogar', stickerVoice: '¡Gran regreso a la misión!', photo: null, audio: null }
       ]
     }
   ];
@@ -1514,9 +1594,9 @@
         name: 'Explorador 1',
         step: 0,
         clues: [
-          { text: `En ${houseTitle}: empieza buscando en el living comedor.`, x: startA.x, y: startA.y, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca del sofá o la mesa principal.', stickerEmoji: '🌟', stickerTitle: 'Estampa 1', stickerVoice: '¡Primera pista encontrada!', photo: null, audio: null },
-          { text: `En ${houseTitle}: revisa cerca del baño o junto a la toalla.`, x: 71, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa a la altura de tus manos sin mojar nada.', stickerEmoji: '🧭', stickerTitle: 'Estampa 2', stickerVoice: '¡Segunda pista completada!', photo: null, audio: null },
-          { text: `¡Último paso en ${houseTitle}! Mira hacia el patio o terraza.`, x: 35, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca al aire libre cerca de plantas o sombra.', stickerEmoji: '🏅', stickerTitle: 'Estampa 3', stickerVoice: '¡Ya estás en la recta final!', photo: null, audio: null }
+          { speakerId: 'plush', voicePitch: 'cute', text: `¡Hola! Soy tu peluche en ${houseTitle}: empieza buscando cerca del sofá o mesa del living.`, x: startA.x, y: startA.y, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca del sofá o la mesa principal.', stickerEmoji: '🧸', stickerTitle: 'Voz del Peluche', stickerVoice: '¡Primera pista encontrada!', photo: null, audio: null },
+          { speakerId: 'unicorn', voicePitch: 'cute', text: `¡El Unicornio dice! En ${houseTitle}: revisa cerca del baño o junto a la toalla.`, x: 71, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa a la altura de tus manos sin mojar nada.', stickerEmoji: '🦄', stickerTitle: 'Pista Unicornio', stickerVoice: '¡Segunda pista completada!', photo: null, audio: null },
+          { speakerId: 'villain', voicePitch: 'deep', text: `¡Ja, ja! Último paso en ${houseTitle}: mira hacia el patio o terraza si te atreves.`, x: 35, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca al aire libre cerca de plantas o sombra.', stickerEmoji: '🏅', stickerTitle: 'Estampa Final', stickerVoice: '¡Ya estás en la recta final!', photo: null, audio: null }
         ]
       },
       {
@@ -1524,8 +1604,8 @@
         name: 'Explorador 2',
         step: 0,
         clues: [
-          { text: `Ruta 2 en ${houseTitle}: sal al patio y busca cerca del pasto.`, x: startB.x, y: startB.y, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca del borde del pasto o macetas.', stickerEmoji: '🌿', stickerTitle: 'Estampa Patio', stickerVoice: '¡Buen comienzo en el patio!', photo: null, audio: null },
-          { text: `Ruta 2 en ${houseTitle}: revisa en el dormitorio o pasillo.`, x: 40, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira alrededor de la cama o cerca de la puerta.', stickerEmoji: '⭐', stickerTitle: 'Estampa Hogar', stickerVoice: '¡Sigues avanzando muy bien!', photo: null, audio: null }
+          { speakerId: 'plush', voicePitch: 'cute', text: `Ruta 2 en ${houseTitle}: sal al patio y busca cerca del pasto.`, x: startB.x, y: startB.y, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca del borde del pasto o macetas.', stickerEmoji: '🌿', stickerTitle: 'Estampa Patio', stickerVoice: '¡Buen comienzo en el patio!', photo: null, audio: null },
+          { speakerId: 'unicorn', voicePitch: 'cute', text: `Ruta 2 en ${houseTitle}: revisa en el dormitorio o pasillo.`, x: 40, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira alrededor de la cama o cerca de la puerta.', stickerEmoji: '⭐', stickerTitle: 'Estampa Hogar', stickerVoice: '¡Sigues avanzando muy bien!', photo: null, audio: null }
         ]
       }
     ];
@@ -1588,6 +1668,7 @@
   let envFilter = 'all';
   let activeEventText = '';
   let logRecordedForCurrentFinish = false;
+  let activeVoiceAudio = null;
 
   const MID_SURPRISE_TWISTS = [
     '⚡ ¡Giro a mitad del camino! Camina en cámara lenta hasta llegar al siguiente sector.',
@@ -2116,15 +2197,18 @@
 
   function unlockStickerForStep(player, stepIdx, clue) {
     const stickerId = `${appData.activeMapId}_${player.id}_s${stepIdx}`;
+    const speaker = getToySpeakerObj(clue.speakerId);
     const exists = (appData.unlockedAlbumStickers || []).some(s => s.id === stickerId);
     if (!exists) {
       appData.unlockedAlbumStickers = [
         ...(appData.unlockedAlbumStickers || []),
         {
           id: stickerId,
-          emoji: clue.stickerEmoji || (clue.isDecoy ? '🃏' : '🌟'),
-          title: clue.stickerTitle || `Estampa Pista ${stepIdx + 1}`,
-          voice: clue.stickerVoice || `¡Completaste la pista ${stepIdx + 1}!`
+          emoji: clue.stickerEmoji || speaker.emoji || '🌟',
+          title: clue.stickerTitle || `${speaker.name} #${stepIdx + 1}`,
+          voice: clue.stickerVoice || `¡Completaste la pista de ${speaker.name}!`,
+          audio: clue.audio || null,
+          voicePitch: clue.voicePitch || speaker.defaultPitch || 'cute'
         }
       ];
       persistData();
@@ -2157,10 +2241,16 @@
   function playAlbumStickerVoice(idx) {
     const st = (appData.unlockedAlbumStickers || [])[idx];
     if (!st) return;
+    if (st.audio) {
+      playAudioWithPitch(st.audio, st.voicePitch || 'cute');
+      return;
+    }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(st.voice);
       u.lang = 'es-ES';
+      const pitchCfg = getVoicePitchObj(st.voicePitch || 'cute');
+      u.pitch = pitchCfg.ttsPitch;
       window.speechSynthesis.speak(u);
     }
   }
@@ -2266,7 +2356,7 @@
     renderCluesEditor();
     renderBlueprint('parentsBlueprint', true);
     if (editorSubTab === 'markers') renderMarkersBar();
-    alert(`Historia "${story.title}" cargada.`);
+    alert(`Historia "${story.title}" cargada. Ahora puedes grabar la voz de cada juguete si quieres.`);
   }
 
   function applyVillainPlushTemplate() {
@@ -2417,7 +2507,7 @@
   function tapPirateMascot() {
     const charObj = getEquippedCharacter();
     const phrases = [
-      `${charObj.name}: primero completa los 5 accesorios de la etapa y luego desbloquea al siguiente personaje.`,
+      `${charObj.name}: ¡Escucha el mensaje de voz del peluche o juguete antes de salir a buscar!`,
       `¡Toca cualquier habitación en el plano para ver si estás frío, tibio o caliente!`,
       `¡Cada nivel requiere 35 XP! Resuelve acertijos y retos relámpago para avanzar.`
     ];
@@ -2779,6 +2869,7 @@
     const targetZone = getZoneAt(clue.x, clue.y);
     const isOutdoor = (clue.env === 'outdoor') || (targetZone && targetZone.type !== 'indoor');
     const stepKey = `${appData.activeMapId}_${player.id}_${step}`;
+    const speaker = getToySpeakerObj(clue.speakerId);
 
     document.getElementById('missionProgressBadge').textContent = `${appData.isPro ? player.name + ' · ' : ''}Pista ${step + 1} de ${total}`;
     const envBadge = document.getElementById('clueEnvBadge');
@@ -2788,6 +2879,13 @@
     envBadge.style.color = isOutdoor ? '#065F46' : '#1E40AF';
 
     document.getElementById('clueDecoyBadge').classList.toggle('hidden', !clue.isDecoy);
+
+    document.getElementById('toySpeakerAvatar').textContent = speaker.emoji;
+    document.getElementById('toySpeakerAvatar').classList.remove('toy-talking');
+    document.getElementById('toySpeakerName').textContent = speaker.name;
+    document.getElementById('toySpeakerRoleLabel').textContent = clue.audio
+      ? '🎙️ Mensaje de voz grabado por:'
+      : '💬 Pista enviada por:';
 
     document.getElementById('clueZoneHint').textContent = `📍 Zona objetivo: ${targetZone ? targetZone.name : 'Explora el plano'}`;
     document.getElementById('clueTextDisplay').textContent = clue.text;
@@ -2822,8 +2920,12 @@
     document.getElementById('solvePanel').classList.add('hidden');
 
     const btnVoice = document.getElementById('btnPlayVoice');
-    if (clue.audio) btnVoice.classList.remove('hidden');
-    else btnVoice.classList.add('hidden');
+    if (clue.audio) {
+      btnVoice.classList.remove('hidden');
+      btnVoice.textContent = `🎙️ Escuchar voz de ${speaker.name}`;
+    } else {
+      btnVoice.classList.add('hidden');
+    }
 
     const photoBox = document.getElementById('kidPhotoBox');
     if (clue.photo) {
@@ -2938,6 +3040,10 @@
   }
 
   function completeCurrentStep() {
+    if (activeVoiceAudio) {
+      activeVoiceAudio.pause();
+      activeVoiceAudio = null;
+    }
     const player = getActivePlayer();
     const stepIdx = getCurrentStep();
     const clue = getEffectiveClues(player)[stepIdx];
@@ -2968,17 +3074,52 @@
     renderKidsView();
   }
 
+  function playAudioWithPitch(audioSrc, pitchId = 'cute') {
+    if (!audioSrc) return;
+    if (activeVoiceAudio) {
+      activeVoiceAudio.pause();
+      activeVoiceAudio = null;
+    }
+    const pitchCfg = getVoicePitchObj(pitchId);
+    const audio = new Audio(audioSrc);
+    audio.preservesPitch = false;
+    audio.mozPreservesPitch = false;
+    audio.webkitPreservesPitch = false;
+    audio.playbackRate = pitchCfg.rate;
+
+    const avatarEl = document.getElementById('toySpeakerAvatar');
+    if (avatarEl) avatarEl.classList.add('toy-talking');
+    audio.onended = () => {
+      if (avatarEl) avatarEl.classList.remove('toy-talking');
+    };
+    activeVoiceAudio = audio;
+    audio.play().catch(() => {});
+  }
+
   function playClueVoice() {
     const clue = getEffectiveClues(getActivePlayer())[getCurrentStep()];
-    if (clue && clue.audio) new Audio(clue.audio).play();
+    if (clue && clue.audio) {
+      const speaker = getToySpeakerObj(clue.speakerId);
+      playAudioWithPitch(clue.audio, clue.voicePitch || speaker.defaultPitch || 'cute');
+    }
   }
 
   function speakClueTTS() {
     const clue = getEffectiveClues(getActivePlayer())[getCurrentStep()];
     if ('speechSynthesis' in window && clue) {
       window.speechSynthesis.cancel();
+      const speaker = getToySpeakerObj(clue.speakerId);
+      const pitchCfg = getVoicePitchObj(clue.voicePitch || speaker.defaultPitch || 'cute');
       const u = new SpeechSynthesisUtterance(clue.text);
       u.lang = 'es-ES';
+      u.pitch = pitchCfg.ttsPitch;
+      u.rate = pitchCfg.id === 'deep' ? 0.9 : 1.05;
+
+      const avatarEl = document.getElementById('toySpeakerAvatar');
+      if (avatarEl) avatarEl.classList.add('toy-talking');
+      u.onend = () => {
+        if (avatarEl) avatarEl.classList.remove('toy-talking');
+      };
       window.speechSynthesis.speak(u);
     }
   }
@@ -3097,8 +3238,8 @@
       name,
       step: 0,
       clues: [
-        { text: `Ruta de ${name} en ${map.title}: revisa el baño o el living.`, x: 71, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca de la toalla o el sofá.', stickerEmoji: '🌟', stickerTitle: `Estampa ${name} 1`, stickerVoice: `¡Buen inicio de ${name}!`, photo: null, audio: null },
-        { text: `Siguiente paso de ${name}: mira hacia el patio.`, x: 35, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de plantas o sombra en el patio.', stickerEmoji: '🏆', stickerTitle: `Estampa ${name} 2`, stickerVoice: `¡Excelente ruta de ${name}!`, photo: null, audio: null }
+        { speakerId: 'plush', voicePitch: 'cute', text: `Ruta de ${name} en ${map.title}: revisa el baño o el living.`, x: 71, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca de la toalla o el sofá.', stickerEmoji: '🌟', stickerTitle: `Estampa ${name} 1`, stickerVoice: `¡Buen inicio de ${name}!`, photo: null, audio: null },
+        { speakerId: 'unicorn', voicePitch: 'cute', text: `Siguiente paso de ${name}: mira hacia el patio.`, x: 35, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de plantas o sombra en el patio.', stickerEmoji: '🏆', stickerTitle: `Estampa ${name} 2`, stickerVoice: `¡Excelente ruta de ${name}!`, photo: null, audio: null }
       ]
     });
     map.activePlayerId = id;
@@ -3131,9 +3272,10 @@
     const bar = document.getElementById('markersBar');
     bar.innerHTML = '';
     player.clues.forEach((c, idx) => {
+      const sp = getToySpeakerObj(c.speakerId);
       const b = document.createElement('button');
       b.className = `pill-tab ${placementTarget === idx ? 'active' : ''}`;
-      b.textContent = `${c.isDecoy ? '🃏 Señuelo' : '🚩 Pista'} ${idx + 1}`;
+      b.textContent = `${c.isDecoy ? '🃏' : sp.emoji} Pista ${idx + 1}`;
       b.onclick = () => {
         placementTarget = idx;
         renderMarkersBar();
@@ -3257,7 +3399,24 @@
       alert(`En plan ${appData.isPro ? 'Pro' : 'Gratis'} el máximo es ${maxClues} pistas por jugador.`);
       return;
     }
-    player.clues.push({ text: 'Nueva pista en casa...', x: 50, y: 50, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: '', stickerEmoji: '🌟', stickerTitle: `Estampa ${player.clues.length + 1}`, stickerVoice: '¡Nueva estampa ganada!', photo: null, audio: null });
+    player.clues.push({
+      speakerId: 'plush',
+      voicePitch: 'cute',
+      text: '¡Hola! Nueva pista de tu peluche en casa...',
+      x: 50,
+      y: 50,
+      env: 'indoor',
+      isDecoy: false,
+      challengeId: 'auto',
+      customChallenge: '',
+      customAnswer: '',
+      extraHint: '',
+      stickerEmoji: '🧸',
+      stickerTitle: `Estampa ${player.clues.length + 1}`,
+      stickerVoice: '¡Nueva estampa ganada!',
+      photo: null,
+      audio: null
+    });
     renderCluesEditor();
     renderBlueprint('parentsBlueprint', true);
     if (editorSubTab === 'markers') renderMarkersBar();
@@ -3266,14 +3425,20 @@
   function suggestClueForZone(idx) {
     const clue = getActivePlayer().clues[idx];
     const zone = getZoneAt(clue.x, clue.y);
+    const speaker = getToySpeakerObj(clue.speakerId);
     const suggestion = (zone && ZONE_SUGGESTIONS[zone.name])
       || `Busca en ${zone ? zone.name : 'este sector de la casa'} con mucha atención.`;
-    clue.text = suggestion;
+    clue.text = `¡${speaker.name} dice! ${suggestion}`;
     renderCluesEditor();
   }
 
-  function countMediaUsed(player) {
-    return player.clues.reduce((acc, c) => acc + (c.photo ? 1 : 0) + (c.audio ? 1 : 0), 0);
+  function onSpeakerSelectChange(idx, speakerId) {
+    const clue = getActivePlayer().clues[idx];
+    const sp = getToySpeakerObj(speakerId);
+    clue.speakerId = speakerId;
+    clue.voicePitch = sp.defaultPitch;
+    renderCluesEditor();
+    if (editorSubTab === 'markers') renderMarkersBar();
   }
 
   function renderCluesEditor() {
@@ -3285,17 +3450,28 @@
     player.clues.forEach((clue, idx) => {
       const z = getZoneAt(clue.x, clue.y);
       const currentEnv = clue.env || (z && z.type !== 'indoor' ? 'outdoor' : 'indoor');
+      const currentSpeaker = clue.speakerId || 'plush';
+      const currentPitch = clue.voicePitch || getToySpeakerObj(currentSpeaker).defaultPitch || 'cute';
+
       const div = document.createElement('div');
       div.style.borderTop = idx > 0 ? '1px solid var(--border)' : 'none';
-      div.style.paddingTop = idx > 0 ? '12px' : '0';
-      div.style.marginTop = idx > 0 ? '12px' : '0';
+      div.style.paddingTop = idx > 0 ? '14px' : '0';
+      div.style.marginTop = idx > 0 ? '14px' : '0';
+
+      const speakerOptionsHtml = TOY_SPEAKERS.map(sp =>
+        `<option value="${sp.id}" ${currentSpeaker === sp.id ? 'selected' : ''}>${sp.emoji} ${sp.name}</option>`
+      ).join('');
+
+      const pitchOptionsHtml = VOICE_PITCH_MODES.map(vp =>
+        `<option value="${vp.id}" ${currentPitch === vp.id ? 'selected' : ''}>${vp.label}</option>`
+      ).join('');
 
       const optionsHtml = challengeList.map(ch =>
         `<option value="${ch.id}" ${(clue.challengeId || 'auto') === ch.id ? 'selected' : ''}>${ch.label}</option>`
       ).join('');
 
       div.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
           <strong style="color:var(--primary);">Pista ${idx + 1} (${z ? z.name : 'Mapa'})</strong>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             <button class="btn btn-outline btn-sm" onclick="moveClueOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
@@ -3305,6 +3481,30 @@
             <button class="btn btn-outline btn-sm" onclick="suggestClueForZone(${idx})">💡 Sugerir</button>
           </div>
         </div>
+
+        <div class="grid-2" style="background:#FAF5FF; padding:8px; border-radius:12px; border:1px solid #E9D5FF; margin-bottom:6px;">
+          <div>
+            <label style="font-size:0.76rem; font-weight:800; color:#6B21A8;">🧸 Juguete / personaje que habla:</label>
+            <select onchange="onSpeakerSelectChange(${idx}, this.value)">${speakerOptionsHtml}</select>
+          </div>
+          <div>
+            <label style="font-size:0.76rem; font-weight:800; color:#6B21A8;">🎚️ Efecto de voz al reproducir:</label>
+            <select onchange="getActivePlayer().clues[${idx}].voicePitch = this.value">${pitchOptionsHtml}</select>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <button id="recBtn_${idx}" class="btn btn-voice-toy btn-sm" onclick="toggleRecordAudio(${idx})">
+            🎙️ ${clue.audio ? 'Regrabar voz del juguete' : 'Grabar voz del juguete'}
+          </button>
+          ${clue.audio ? `<button class="btn btn-outline btn-sm" onclick="previewAudio(${idx})">▶️ Escuchar grabación</button>` : ''}
+          ${clue.audio ? `<button class="btn btn-danger btn-sm" onclick="deleteAudio(${idx})">🗑️ Quitar audio</button>` : ''}
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📷 Foto
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, ${idx})" />
+          </label>
+        </div>
+
         <textarea rows="2" onchange="getActivePlayer().clues[${idx}].text = this.value">${clue.text}</textarea>
         <div style="margin-top:6px;">
           <label style="font-size:0.8rem; font-weight:700; color:#92400E;">
@@ -3341,16 +3541,6 @@
           <label style="font-size:0.78rem; font-weight:700; color:var(--muted);">💡 Ayuda extra opcional (pista progresiva / 5 monedas):</label>
           <input type="text" value="${clue.extraHint || ''}" placeholder="Ej: Mira debajo o cerca de la planta..." onchange="getActivePlayer().clues[${idx}].extraHint = this.value" />
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-            📷 Foto
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, ${idx})" />
-          </label>
-          <button id="recBtn_${idx}" class="btn btn-secondary btn-sm" onclick="toggleRecordAudio(${idx})">
-            🎙️ ${clue.audio ? 'Regrabar Voz' : 'Grabar Mensaje de Voz'}
-          </button>
-          ${clue.audio ? `<button class="btn btn-outline btn-sm" onclick="previewAudio(${idx})">▶️</button>` : ''}
-        </div>
         ${clue.photo ? `<img src="${clue.photo}" style="width:84px; height:60px; object-fit:cover; border-radius:8px; margin-top:6px;" />` : ''}
       `;
       container.appendChild(div);
@@ -3359,10 +3549,6 @@
 
   function handlePhotoUpload(event, idx) {
     const player = getActivePlayer();
-    if (!appData.isPro && !player.clues[idx].photo && countMediaUsed(player) >= 1) {
-      alert('En plan Gratis puedes adjuntar 1 recurso multimedia. Activa Pro para usar fotos y mensajes de voz en todas.');
-      return;
-    }
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -3383,13 +3569,8 @@
   }
 
   async function toggleRecordAudio(idx) {
-    const player = getActivePlayer();
     if (mediaRecorder && mediaRecorder.state === 'recording') {
       mediaRecorder.stop();
-      return;
-    }
-    if (!appData.isPro && !player.clues[idx].audio && countMediaUsed(player) >= 1) {
-      alert('En plan Gratis tienes 1 recurso multimedia. Activa Pro para grabar mensajes de voz en cada pista.');
       return;
     }
     try {
@@ -3404,6 +3585,7 @@
         reader.onloadend = () => {
           getActivePlayer().clues[recordingIndex].audio = reader.result;
           stream.getTracks().forEach(t => t.stop());
+          persistData();
           renderCluesEditor();
         };
         reader.readAsDataURL(blob);
@@ -3412,16 +3594,25 @@
       const btn = document.getElementById(`recBtn_${idx}`);
       if (btn) {
         btn.style.background = '#E63946';
-        btn.textContent = '⏹️ Detener';
+        btn.textContent = '⏹️ Detener grabación';
       }
     } catch (err) {
-      alert('No se pudo usar el micrófono. Verifica permisos y que estés en HTTPS.');
+      alert('No se pudo usar el micrófono. Verifica permisos del navegador.');
     }
   }
 
   function previewAudio(idx) {
-    const a = getActivePlayer().clues[idx].audio;
-    if (a) new Audio(a).play();
+    const clue = getActivePlayer().clues[idx];
+    if (clue && clue.audio) {
+      const speaker = getToySpeakerObj(clue.speakerId);
+      playAudioWithPitch(clue.audio, clue.voicePitch || speaker.defaultPitch || 'cute');
+    }
+  }
+
+  function deleteAudio(idx) {
+    getActivePlayer().clues[idx].audio = null;
+    persistData();
+    renderCluesEditor();
   }
 
   function renderParentsEditor() {
