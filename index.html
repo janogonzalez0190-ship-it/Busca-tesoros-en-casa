@@ -297,6 +297,7 @@
       border-radius: 16px;
       padding: 12px;
       margin-bottom: 12px;
+      text-align: left;
     }
 
     .kit-dots {
@@ -320,7 +321,7 @@
 
     .acc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 8px;
       margin-top: 8px;
     }
@@ -342,9 +343,10 @@
 
     .char-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
       gap: 8px;
       margin-top: 10px;
+      text-align: center;
     }
 
     .char-card {
@@ -762,9 +764,11 @@
       background: white;
       border-radius: 22px;
       padding: 20px;
-      max-width: 440px;
+      max-width: 520px;
       width: 100%;
       text-align: center;
+      max-height: 88vh;
+      overflow-y: auto;
     }
 
     .summary-box {
@@ -843,6 +847,7 @@
           <span id="clueTimerBadge" class="timer-badge hidden">⏱️ <span id="clueTimerSeconds">45</span>s</span>
           <span class="level-badge">⭐ Nv. <span id="playerLevelCount">1</span></span>
           <span class="coin-badge">🪙 <span id="pirateCoinsCount">0</span></span>
+          <button id="btnOpenCharactersModal" class="btn btn-outline btn-sm hidden" onclick="openCharactersModal()">🎭 Personajes</button>
           <span style="font-weight:800; font-size:0.86rem; color:var(--primary);" id="treasureGoalLabel">🎁 Premio</span>
         </div>
       </div>
@@ -859,14 +864,6 @@
           <div id="equippedAccessoriesText" style="font-size:0.76rem; font-weight:700; color:#475569; margin-top:2px;">Accesorios: ninguno equipado</div>
           <div id="mascotDialogue" class="mascot-dialogue">¡Arrr! ¡A buscar el tesoro!</div>
         </div>
-      </div>
-
-      <div id="proCharactersBox" class="hidden" style="margin-bottom:12px;">
-        <div id="activeStageBox" class="stage-panel"></div>
-        <div style="font-size:0.8rem; font-weight:800; color:var(--muted); margin-top:8px;">
-          🎭 Tripulación (se desbloquean al completar los 5 accesorios de su etapa)
-        </div>
-        <div id="charactersGrid" class="char-grid"></div>
       </div>
 
       <div class="clue-hero">
@@ -1044,6 +1041,21 @@
     </button>
   </section>
 </main>
+
+<!-- MODAL DE PERSONAJES Y ACCESORIOS -->
+<div id="charactersModal" class="modal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">🎭 Personajes y Accesorios</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('charactersModal')">✕ Cerrar</button>
+    </div>
+    <div id="activeStageBox" class="stage-panel"></div>
+    <div style="font-size:0.8rem; font-weight:800; color:var(--muted); text-align:left; margin-top:8px;">
+      🎭 Tripulación (se desbloquean al completar los 5 accesorios de su etapa)
+    </div>
+    <div id="charactersGrid" class="char-grid"></div>
+  </div>
+</div>
 
 <!-- MODALES -->
 <div id="parentGateModal" class="modal">
@@ -1372,7 +1384,6 @@
   function buildCharacterSVG(charObj, equippedAccIds = [], size = 76, mood = 'idle') {
     const uid = `${charObj.id}_${size}_${Math.random().toString(36).slice(2, 6)}`;
     const eqSet = new Set(equippedAccIds || []);
-    const hasSlot = (slotName) => charObj.accessories.some(a => a.slot === slotName && eqSet.has(a.id));
     const getAcc = (slotName) => charObj.accessories.find(a => a.slot === slotName && eqSet.has(a.id));
 
     const backAcc = getAcc('back');
@@ -1479,33 +1490,26 @@
         <ellipse cx="60" cy="112" rx="29" ry="5.5" fill="rgba(15, 23, 42, 0.22)" />
         ${backLayer}
 
-        <!-- Piernas y calzado -->
         <rect x="44" y="84" width="12" height="20" rx="5" fill="${charObj.pants}" stroke="#0F172A" stroke-width="2" />
         <rect x="64" y="84" width="12" height="20" rx="5" fill="${charObj.pants}" stroke="#0F172A" stroke-width="2" />
         <path d="M41 99 H58 V106 Q58 109 55 109 H44 Q41 109 41 106 Z" fill="#451A03" stroke="#0F172A" stroke-width="1.8" />
         <path d="M62 99 H79 V106 Q79 109 76 109 H65 Q62 109 62 106 Z" fill="#451A03" stroke="#0F172A" stroke-width="1.8" />
 
-        <!-- Torso -->
         <path d="M35 59 Q60 53 85 59 L89 88 H31 Z" fill="url(#out_${uid})" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round" />
         <path d="M48 58 L60 73 L72 58" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         ${chestLayer}
 
-        <!-- Brazos -->
         <path d="M35 61 L20 81 L27 86 L40 70" fill="url(#skin_${uid})" stroke="#0F172A" stroke-width="2" stroke-linejoin="round" />
         <path d="M85 61 L100 81 L93 86 L80 70" fill="url(#skin_${uid})" stroke="#0F172A" stroke-width="2" stroke-linejoin="round" />
         ${handLayer}
 
-        <!-- Orejas/rasgos de especie -->
         ${speciesEars}
 
-        <!-- Cabeza -->
         <circle cx="60" cy="39" r="21" fill="url(#skin_${uid})" stroke="#0F172A" stroke-width="2.2" filter="url(#sh_${uid})" />
 
-        <!-- Mejillas -->
         <ellipse cx="45" cy="46" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.35" />
         <ellipse cx="75" cy="46" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.35" />
 
-        <!-- Cejas y ojos -->
         <path d="${browL}" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />
         <path d="${browR}" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />
         <ellipse cx="51" cy="41" rx="3.3" ry="4" fill="#0F172A" />
@@ -1516,7 +1520,6 @@
         ${beakHtml}
         <path d="${mouthPath}" fill="none" stroke="#7C2D12" stroke-width="2.4" stroke-linecap="round" />
 
-        <!-- Cabello -->
         <path d="M39 36 Q41 16 60 16 Q79 16 81 36 Q71 27 61 29 Q56 35 53 29 Q45 28 39 36 Z"
               fill="${charObj.hair}" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round" />
 
@@ -1526,7 +1529,7 @@
     `;
   }
 
-  function buildAccessoryBadgeSVG(acc, size = 34) {
+  function buildAccessoryBadgeSVG(acc, size = 32) {
     return `
       <svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
         <circle cx="24" cy="24" r="20" fill="${acc.color}" stroke="${acc.accent}" stroke-width="3" />
@@ -1534,6 +1537,12 @@
         <polygon points="24,13 27,21 35,21 29,26 31,34 24,29 17,34 19,26 13,21 21,21" fill="${acc.accent}" />
       </svg>
     `;
+  }
+
+  function openCharactersModal() {
+    if (!appData.isPro) return;
+    renderStageAndCharactersShop();
+    document.getElementById('charactersModal').classList.add('open');
   }
 
   const LIGHTNING_PROMPTS = [
@@ -1806,8 +1815,6 @@
   }
 
   function renderStageAndCharactersShop() {
-    const box = document.getElementById('proCharactersBox');
-    box.classList.toggle('hidden', !appData.isPro);
     if (!appData.isPro) return;
 
     const stageChar = getCurrentStageCharacter();
@@ -2066,7 +2073,6 @@
     const box = document.getElementById('lightningBox');
     if (appData.isPro) {
       addXpAndCoins(6, 8);
-      renderStageAndCharactersShop();
     }
     box.innerHTML = `<div style="color:#15803D;">🎉 ¡Reto relámpago superado!${appData.isPro ? ' (+6 🪙 · +8 XP)' : ''}</div>`;
     updateMascot('hot', '¡Qué rapidez! Reto relámpago completado.');
@@ -2168,7 +2174,6 @@
     document.getElementById('solvePanel').innerHTML = `<div style="font-size:0.84rem; font-weight:800; color:#15803D;">🎉 ¡Reto superado! Ya puedes avanzar cuando llegues al lugar.</div>`;
     if (appData.isPro) {
       addXpAndCoins(12, 15);
-      renderStageAndCharactersShop();
     }
     updateMascot('hot', '¡Excelente! Reto resuelto con éxito.');
     playRadarTone('hit');
@@ -2656,7 +2661,6 @@
       container.appendChild(tPin);
     }
 
-    // Figura ilustrada SVG del personaje activo cuando el niño marca en el plano
     if (!isParent && kidPlayerPos) {
       const avatarWrap = document.createElement('div');
       avatarWrap.className = 'pin-character-avatar';
@@ -2771,8 +2775,8 @@
     const levelNum = getPlayerLevel();
 
     renderKidsProBar();
-    renderStageAndCharactersShop();
     renderCompletedLog();
+    document.getElementById('btnOpenCharactersModal').classList.toggle('hidden', !appData.isPro);
     document.getElementById('pirateCoinsCount').textContent = appData.coins || 0;
     document.getElementById('playerLevelCount').textContent = levelNum;
     document.getElementById('sharedPrizeBannerText').textContent = prizeName;
@@ -2916,7 +2920,6 @@
       if (appData.isPro && !currentStepScored) {
         currentStepScored = true;
         addXpAndCoins(gained, 12);
-        renderStageAndCharactersShop();
       }
       msg.textContent = `${charObj.name} llegó a ${zone.name}. ¡Revisa bien por aquí!${appData.isPro ? ` (+${gained} 🪙 · +12 XP)` : ''}`;
       updateMascot('hot', `¡Directo en ${zone.name}!`);
@@ -3061,6 +3064,7 @@
     appData.isPro = !appData.isPro;
     appConfig.isPro = appData.isPro;
     if (!appData.isPro) {
+      closeModal('charactersModal');
       appData.activeMapId = 'map_home';
       const map = getCurrentMap();
       map.activePlayerId = 'p1';
