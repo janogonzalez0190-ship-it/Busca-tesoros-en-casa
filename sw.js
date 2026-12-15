@@ -1,4 +1,4 @@
-const CACHE_NAME = 'buscatesoro-cache-v13';
+const CACHE_NAME = 'buscatesoro-cache-v14';
 const ASSETS = [
   './',
   './index.html',
