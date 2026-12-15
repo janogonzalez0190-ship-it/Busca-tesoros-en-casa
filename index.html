@@ -704,6 +704,14 @@
         </label>
       </div>
 
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.82rem; font-weight:700;">📖 Historia predeterminada:</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="presetStorySelect" style="flex:1;"></select>
+          <button class="btn btn-secondary btn-sm" onclick="applyPresetStory()">Cargar historia</button>
+        </div>
+      </div>
+
       <div id="proTimerCoinsBox" class="hidden" style="background:#F8FAFC; padding:10px; border-radius:14px; border:1px solid var(--border); margin-bottom:10px;">
         <div class="grid-2">
           <div>
@@ -820,6 +828,39 @@
     { id: 'parrot', name: 'Loro Vigía', emoji: '🦜', cost: 15, phrase: '¡Squawk! ¡Mira bien cada rincón!' },
     { id: 'cabinboy', name: 'Grumete Veloz', emoji: '⚓', cost: 30, phrase: '¡A toda vela, grumete!' },
     { id: 'owl', name: 'Búho del Faro', emoji: '🦉', cost: 45, phrase: '¡Ju-jú! ¡Resuelve el acertijo!' }
+  ];
+
+  const PRESET_STORIES = [
+    {
+      id: 'living_treasure',
+      title: '🗺️ El Mapa Perdido del Living',
+      prize: 'Cofre del Capitán 🏴‍☠️',
+      clues: [
+        { text: 'El Capitán Barnaby dejó su bitácora cerca del sofá o la mesa del living.', x: 74, y: 83, challengeId: 'pirate', photo: null, audio: null },
+        { text: '¡Buena pista! Ahora revisa en el baño o junto a una toalla.', x: 71, y: 52, challengeId: 'color', photo: null, audio: null },
+        { text: '¡Última parada antes del botín! Mira hacia el quincho o terraza.', x: 82, y: 18, challengeId: 'jump5', photo: null, audio: null }
+      ]
+    },
+    {
+      id: 'patio_expedition',
+      title: '🌿 Expedición al Patio y Quincho',
+      prize: 'Linterna de Explorador 🔦',
+      clues: [
+        { text: 'Sal al patio o jardín y busca cerca del pasto o las plantas.', x: 32, y: 18, challengeId: 'jump5', photo: null, audio: null },
+        { text: 'Cruza hacia el quincho o terraza y revisa con cuidado.', x: 82, y: 18, challengeId: 'clap3', photo: null, audio: null },
+        { text: 'Vuelve al interior por el pasillo o dormitorio para hallar la pista final.', x: 40, y: 52, challengeId: 'auto', photo: null, audio: null }
+      ]
+    },
+    {
+      id: 'house_riddle',
+      title: '🧩 El Enigma de la Casa Misteriosa',
+      prize: 'Medalla del Gran Navegante 🏅',
+      clues: [
+        { text: 'Primer enigma: busca en el espacio donde se descansa o duerme.', x: 40, y: 52, challengeId: 'riddle_clock', photo: null, audio: null },
+        { text: 'Segundo enigma: revisa en el living comedor alrededor de los asientos.', x: 74, y: 83, challengeId: 'riddle_dark', photo: null, audio: null },
+        { text: 'Enigma final: ve hacia el patio o la zona exterior para reclamar el tesoro.', x: 35, y: 18, challengeId: 'speed15', photo: null, audio: null }
+      ]
+    }
   ];
 
   const CHALLENGES_BY_AGE = {
@@ -955,6 +996,41 @@
 
   function getEquippedCharacter() {
     return PIRATE_CHARACTERS.find(c => c.id === appData.equippedCharacter) || PIRATE_CHARACTERS[0];
+  }
+
+  function renderPresetStoriesSelect() {
+    const sel = document.getElementById('presetStorySelect');
+    if (!sel) return;
+    sel.innerHTML = '';
+    PRESET_STORIES.forEach(st => {
+      const opt = document.createElement('option');
+      opt.value = st.id;
+      opt.textContent = st.title;
+      sel.appendChild(opt);
+    });
+  }
+
+  function applyPresetStory() {
+    const selId = document.getElementById('presetStorySelect').value;
+    const story = PRESET_STORIES.find(s => s.id === selId);
+    if (!story) return;
+
+    const map = getCurrentMap();
+    const player = getActivePlayer();
+    const limit = appData.isPro ? 8 : 3;
+
+    appData.sharedPrize = story.prize;
+    map.treasureName = story.prize;
+    document.getElementById('treasureNameInput').value = story.prize;
+
+    player.clues = story.clues.slice(0, limit).map(c => ({ ...c }));
+    player.step = 0;
+
+    persistData();
+    renderCluesEditor();
+    renderBlueprint('parentsBlueprint', true);
+    if (editorSubTab === 'markers') renderMarkersBar();
+    alert(`Historia "${story.title}" cargada.`);
   }
 
   function addCoins(amount) {
@@ -1102,6 +1178,10 @@
         appData = {
           ...appData,
           ...parsed,
+          unlockedCharacters: Array.isArray(parsed.unlockedCharacters) && parsed.unlockedCharacters.length
+            ? parsed.unlockedCharacters
+            : ['barnaby'],
+          equippedCharacter: parsed.equippedCharacter || 'barnaby',
           maps: {
             ...appData.maps,
             ...(parsed.maps || {})
@@ -1944,6 +2024,7 @@
     document.getElementById('proPlayersEditorBox').classList.toggle('hidden', !appData.isPro);
     document.getElementById('proTimerCoinsBox').classList.toggle('hidden', !appData.isPro);
 
+    renderPresetStoriesSelect();
     document.getElementById('timerSecondsInput').value = appData.timerSeconds ?? 45;
     document.getElementById('coinsInput').value = appData.coins ?? 20;
 
