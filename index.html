@@ -141,6 +141,19 @@
       border-radius: 999px;
     }
 
+    .decoy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FEF3C7;
+      border: 1.5px solid #D97706;
+      color: #92400E;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
     .coin-badge {
       display: inline-flex;
       align-items: center;
@@ -184,6 +197,17 @@
       display: inline-block;
     }
 
+    .master-title-chip {
+      background: #DCFCE7;
+      border: 1px solid #16A34A;
+      color: #14532D;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
     .prize-banner {
       background: linear-gradient(135deg, #FEF9C3, #FDE68A);
       border: 2px solid #F59E0B;
@@ -221,7 +245,7 @@
       color: #334155;
     }
 
-    /* Mascota Pirata SVG */
+    /* Mascota / Guía Ilustrado SVG */
     .mascot-container {
       display: flex;
       align-items: center;
@@ -248,7 +272,7 @@
     }
 
     .pirate-tap.happy svg {
-      transform: scale(1.1);
+      transform: scale(1.08);
     }
 
     .pirate-tap.cold svg {
@@ -257,7 +281,7 @@
 
     @keyframes float {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
+      50% { transform: translateY(-4px); }
     }
 
     .mascot-dialogue {
@@ -273,6 +297,25 @@
       border-radius: 16px;
       padding: 12px;
       margin-bottom: 12px;
+    }
+
+    .kit-dots {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .kit-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background: #E2E8F0;
+      border: 1px solid #CBD5E1;
+    }
+
+    .kit-dot.done {
+      background: #16A34A;
+      border-color: #15803D;
     }
 
     .acc-grid {
@@ -320,7 +363,7 @@
     }
 
     .char-card.locked {
-      opacity: 0.9;
+      opacity: 0.92;
       background: #F1F5F9;
     }
 
@@ -443,6 +486,9 @@
       font-size: 1rem;
       z-index: 14;
     }
+    .pin-decoy {
+      background: #D97706;
+    }
     .pin-locked { background: #94A3B8; }
     .pin-treasure {
       background: #F59E0B;
@@ -450,19 +496,40 @@
       font-size: 1.05rem;
       z-index: 15;
     }
-    .pin-player {
+
+    /* Figura ilustrada del personaje cuando el niño marca en el plano */
+    .pin-character-avatar {
       position: absolute;
-      transform: translate(-50%, -50%);
-      background: #2563EB;
-      color: white;
-      border: 2.5px solid white;
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      z-index: 16;
+      transform: translate(-50%, -55%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 18;
       pointer-events: none;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
+      animation: popAvatar 0.28s ease-out;
+    }
+
+    @keyframes popAvatar {
+      0% { transform: translate(-50%, -55%) scale(0.4); }
+      75% { transform: translate(-50%, -55%) scale(1.12); }
+      100% { transform: translate(-50%, -55%) scale(1); }
+    }
+
+    .avatar-figure-wrap {
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.35));
+      line-height: 0;
+    }
+
+    .avatar-tag {
+      background: #1E293B;
+      color: #FFFFFF;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: -2px;
+      white-space: nowrap;
+      border: 1.5px solid #FFFFFF;
     }
 
     .btn {
@@ -542,6 +609,17 @@
       font-size: 0.85rem;
       font-weight: 700;
       color: #78350F;
+    }
+
+    .lightning-box {
+      background: #EFF6FF;
+      border: 1.5px solid #60A5FA;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1E3A8A;
     }
 
     .challenge-box {
@@ -759,6 +837,7 @@
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <span class="badge" id="missionProgressBadge">Pista 1 de 3</span>
           <span class="env-badge" id="clueEnvBadge">🏠 Interior</span>
+          <span class="decoy-badge hidden" id="clueDecoyBadge">🃏 Pista señuelo</span>
         </div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <span id="clueTimerBadge" class="timer-badge hidden">⏱️ <span id="clueTimerSeconds">45</span>s</span>
@@ -768,30 +847,14 @@
         </div>
       </div>
 
-      <!-- MASCOTA PIRATA SVG -->
+      <!-- AVATAR ILUSTRADO SVG -->
       <div id="mascotBox" class="mascot-container">
-        <div id="pirateAvatarWrap" class="pirate-tap idle" onclick="tapPirateMascot()" title="Toca al personaje guía">
-          <svg width="64" height="64" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 34C28 24 68 24 82 34L72 18C58 23 38 23 24 18L14 34Z" fill="#1F2937" stroke="#111827" stroke-width="2.5"/>
-            <rect x="10" y="32" width="76" height="8" rx="4" fill="#111827"/>
-            <circle cx="48" cy="27" r="5.5" fill="#F9FAFB"/>
-            <rect x="45.5" y="31" width="5" height="3" rx="1" fill="#F9FAFB"/>
-            <circle cx="46.2" cy="26.5" r="1.1" fill="#111827"/>
-            <circle cx="49.8" cy="26.5" r="1.1" fill="#111827"/>
-            <circle cx="48" cy="54" r="18" fill="#FCD34D" stroke="#92400E" stroke-width="2.5"/>
-            <circle cx="55" cy="51" r="4.5" fill="#111827"/>
-            <line x1="34" y1="46" x2="68" y2="54" stroke="#111827" stroke-width="2.2"/>
-            <circle cx="41" cy="51" r="2.2" fill="#1F2937"/>
-            <path id="pirateMouthSvg" d="M40 61Q48 67 56 61" stroke="#7C2D12" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-            <path d="M26 86C28 74 37 70 48 70C59 70 68 74 70 86" fill="#EF4444" stroke="#991B1B" stroke-width="2.5"/>
-            <circle cx="48" cy="77" r="3" fill="#FDE047"/>
-          </svg>
-        </div>
+        <div id="pirateAvatarWrap" class="pirate-tap idle" onclick="tapPirateMascot()" title="Toca al personaje guía"></div>
         <div style="flex:1;">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <strong id="equippedCharacterTitle" style="font-size:0.92rem; color:#9A3412;">Capitán Barnaby</strong>
+            <span id="masterTitleChip" class="master-title-chip hidden">Gran Explorador 5/5</span>
             <span id="proBadge" class="pro-badge hidden">PRO</span>
-            <span style="font-size:0.75rem; color:var(--muted);">(Tócalo)</span>
           </div>
           <div id="equippedAccessoriesText" style="font-size:0.76rem; font-weight:700; color:#475569; margin-top:2px;">Accesorios: ninguno equipado</div>
           <div id="mascotDialogue" class="mascot-dialogue">¡Arrr! ¡A buscar el tesoro!</div>
@@ -811,6 +874,7 @@
         <div class="clue-text" id="clueTextDisplay">Cargando pista...</div>
 
         <div id="extraHintBox" class="extra-hint-box hidden"></div>
+        <div id="lightningBox" class="lightning-box hidden"></div>
 
         <div id="challengeBox" class="challenge-box">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
@@ -821,6 +885,7 @@
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
             <button id="btnToggleSolve" class="btn btn-secondary btn-sm" onclick="toggleSolvePanel()">🧩 Resolver acertijo / reto</button>
+            <button class="btn btn-outline btn-sm" onclick="startLightningChallenge()">⚡ Reto relámpago (15s)</button>
             <span id="solvedStatusLabel" style="font-size:0.8rem; font-weight:800; color:#15803D; align-self:center;"></span>
           </div>
 
@@ -828,6 +893,7 @@
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn btn-outline btn-sm" onclick="askCharacterAdvice()">💬 Preguntar al personaje</button>
           <button id="btnRevealProgressive" class="btn btn-outline btn-sm" onclick="revealProgressiveClue()">🔍 Revelar más pista</button>
           <button id="btnPlayVoice" class="btn btn-secondary btn-sm hidden" onclick="playClueVoice()">🎙️ Escuchar mensaje de voz</button>
           <button class="btn btn-outline btn-sm" onclick="speakClueTTS()">🔊 Leer en voz alta</button>
@@ -862,13 +928,16 @@
           <div id="radarFill" class="radar-fill"></div>
         </div>
         <div id="radarFeedback" style="font-size:0.86rem; font-weight:700; color:var(--text);">
-          Toca la habitación o zona del patio donde estás parado.
+          Toca la habitación o zona del patio donde estás parado para ubicar tu personaje.
         </div>
       </div>
     </div>
 
     <div class="card" id="completedLogCard">
-      <h3>📜 Bitácora de Misiones Completadas</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <h3 style="margin:0;">📜 Bitácora de Misiones Completadas</h3>
+        <span id="streakHousesBadge" class="badge">🏠 0 casas · 👥 0 rutas</span>
+      </div>
       <div id="completedLogList">
         <div style="font-size:0.82rem; color:var(--muted);">Aún no hay misiones cerradas. ¡Completa una ruta para registrar tu logro!</div>
       </div>
@@ -1009,227 +1078,470 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'buscatesoro_guia_v6';
+  const STORAGE_KEY = 'buscatesoro_guia_v7';
 
   const appConfig = {
     isPro: false,
     ageGroup: 'kids'
   };
 
-  // Orden de lo más básico a lo más genial:
-  // Primero desbloqueas los 5 accesorios de cada personaje; al completar 5/5 se habilita desbloquear al personaje.
   const PIRATE_CHARACTERS = [
     {
       id: 'barnaby',
       name: 'Capitán Barnaby',
-      emoji: '🏴‍☠️',
+      masterTitle: 'Capitán de los Siete Mares',
       reqLevel: 1,
       charCost: 0,
       starterUnlocked: true,
+      skin: ['#FDE68A', '#F59E0B', '#B45309'],
+      outfit: ['#EF4444', '#991B1B'],
+      pants: '#1F2937',
+      hair: '#292524',
+      species: 'pirate',
       phrase: '¡Arrr! ¡Completa los 5 accesorios de cada etapa para abrir el siguiente héroe!',
       accessories: [
-        { id: 'b1', name: 'Sombrero gastado', emoji: '🎩', cost: 5, reqLevel: 1 },
-        { id: 'b2', name: 'Parche clásico', emoji: '🕶️', cost: 5, reqLevel: 1 },
-        { id: 'b3', name: 'Charretera dorada', emoji: '🥇', cost: 8, reqLevel: 1 },
-        { id: 'b4', name: 'Espada de madera', emoji: '🗡️', cost: 10, reqLevel: 2 },
-        { id: 'b5', name: 'Botas de cubierta', emoji: '🥾', cost: 12, reqLevel: 2 }
+        { id: 'b1', name: 'Sombrero capitán', slot: 'head', color: '#1F2937', accent: '#FACC15', cost: 5, reqLevel: 1 },
+        { id: 'b2', name: 'Parche clásico', slot: 'eyes', color: '#111827', accent: '#94A3B8', cost: 5, reqLevel: 1 },
+        { id: 'b3', name: 'Charretera dorada', slot: 'chest', color: '#FACC15', accent: '#B45309', cost: 8, reqLevel: 1 },
+        { id: 'b4', name: 'Espada de madera', slot: 'hand', color: '#CBD5E1', accent: '#92400E', cost: 10, reqLevel: 2 },
+        { id: 'b5', name: 'Capa corsaria', slot: 'back', color: '#991B1B', accent: '#FDE047', cost: 12, reqLevel: 2 }
       ]
     },
     {
       id: 'raton_aventurero',
       name: 'Ratón Aventurero',
-      emoji: '🐭',
+      masterTitle: 'Gran Explorador Clásico',
       reqLevel: 2,
       charCost: 15,
+      skin: ['#FED7AA', '#FDBA74', '#C2410C'],
+      outfit: ['#1E293B', '#0F172A'],
+      pants: '#DC2626',
+      hair: '#18181B',
+      species: 'mouse',
       phrase: '¡Qué aventura! Equipo listo y a por el tesoro.',
       accessories: [
-        { id: 'r1', name: 'Guantes blancos', emoji: '🧤', cost: 8, reqLevel: 2 },
-        { id: 'r2', name: 'Pantalón rojo', emoji: '🩳', cost: 10, reqLevel: 2 },
-        { id: 'r3', name: 'Zapatos amarillos', emoji: '👟', cost: 12, reqLevel: 2 },
-        { id: 'r4', name: 'Bandera de mano', emoji: '🚩', cost: 14, reqLevel: 3 },
-        { id: 'r5', name: 'Silbato de salida', emoji: '📣', cost: 16, reqLevel: 3 }
+        { id: 'r1', name: 'Guantes blancos', slot: 'hand', color: '#FFFFFF', accent: '#94A3B8', cost: 8, reqLevel: 2 },
+        { id: 'r2', name: 'Botones dorados', slot: 'chest', color: '#FACC15', accent: '#CA8A04', cost: 10, reqLevel: 2 },
+        { id: 'r3', name: 'Gorra explorador', slot: 'head', color: '#DC2626', accent: '#FDE047', cost: 12, reqLevel: 2 },
+        { id: 'r4', name: 'Antifaz curioso', slot: 'eyes', color: '#2563EB', accent: '#93C5FD', cost: 14, reqLevel: 3 },
+        { id: 'r5', name: 'Capa aventura', slot: 'back', color: '#F59E0B', accent: '#FEF3C7', cost: 16, reqLevel: 3 }
       ]
     },
     {
       id: 'parrot',
       name: 'Loro Vigía',
-      emoji: '🦜',
+      masterTitle: 'Vigía Supremo del Mástil',
       reqLevel: 3,
       charCost: 25,
+      skin: ['#4ADE80', '#16A34A', '#14532D'],
+      outfit: ['#3B82F6', '#1D4ED8'],
+      pants: '#FACC15',
+      hair: '#EF4444',
+      species: 'bird',
       phrase: '¡Squawk! ¡Vigilo desde lo alto cada rincón!',
       accessories: [
-        { id: 'p1', name: 'Pluma dorada', emoji: '🪶', cost: 12, reqLevel: 3 },
-        { id: 'p2', name: 'Mini parche', emoji: '👁️', cost: 14, reqLevel: 3 },
-        { id: 'p3', name: 'Collar brújula', emoji: '🧭', cost: 16, reqLevel: 3 },
-        { id: 'p4', name: 'Cinta marinera', emoji: '🎀', cost: 18, reqLevel: 4 },
-        { id: 'p5', name: 'Cascabel alerta', emoji: '🔔', cost: 20, reqLevel: 4 }
+        { id: 'p1', name: 'Pluma dorada', slot: 'head', color: '#FACC15', accent: '#EA580C', cost: 12, reqLevel: 3 },
+        { id: 'p2', name: 'Visor vigía', slot: 'eyes', color: '#0284C7', accent: '#BAE6FD', cost: 14, reqLevel: 3 },
+        { id: 'p3', name: 'Collar brújula', slot: 'chest', color: '#F59E0B', accent: '#FEF08A', cost: 16, reqLevel: 3 },
+        { id: 'p4', name: 'Catalejo mano', slot: 'hand', color: '#D97706', accent: '#38BDF8', cost: 18, reqLevel: 4 },
+        { id: 'p5', name: 'Alas de viento', slot: 'back', color: '#0EA5E9', accent: '#E0F2FE', cost: 20, reqLevel: 4 }
       ]
     },
     {
       id: 'vaquero_juguete',
       name: 'Juguete Vaquero',
-      emoji: '🤠',
+      masterTitle: 'Sheriff de la Frontera',
       reqLevel: 4,
       charCost: 35,
+      skin: ['#FFE4C4', '#F6B888', '#C27849'],
+      outfit: ['#FACC15', '#CA8A04'],
+      pants: '#2563EB',
+      hair: '#5C3A21',
+      species: 'human',
       phrase: '¡Hay una bota en mi serpiente... digo, hay tesoro cerca!',
       accessories: [
-        { id: 'v1', name: 'Sombrero fieltro', emoji: '👒', cost: 15, reqLevel: 4 },
-        { id: 'v2', name: 'Pañuelo rojo', emoji: '🧣', cost: 16, reqLevel: 4 },
-        { id: 'v3', name: 'Botas espuelas', emoji: '🥾', cost: 18, reqLevel: 4 },
-        { id: 'v4', name: 'Lazo enrollado', emoji: '🪢', cost: 20, reqLevel: 5 },
-        { id: 'v5', name: 'Estrella sheriff', emoji: '⭐', cost: 22, reqLevel: 5 }
+        { id: 'v1', name: 'Sombrero vaquero', slot: 'head', color: '#92400E', accent: '#FDE68A', cost: 15, reqLevel: 4 },
+        { id: 'v2', name: 'Pañuelo rojo', slot: 'chest', color: '#DC2626', accent: '#FCA5A5', cost: 16, reqLevel: 4 },
+        { id: 'v3', name: 'Lazo en mano', slot: 'hand', color: '#D97706', accent: '#FEF3C7', cost: 18, reqLevel: 4 },
+        { id: 'v4', name: 'Lentes de sol', slot: 'eyes', color: '#1E293B', accent: '#F59E0B', cost: 20, reqLevel: 5 },
+        { id: 'v5', name: 'Poncho frontera', slot: 'back', color: '#B45309', accent: '#FDE047', cost: 22, reqLevel: 5 }
       ]
     },
     {
       id: 'cabinboy',
       name: 'Grumete Veloz',
-      emoji: '⚓',
+      masterTitle: 'Relámpago de Cubierta',
       reqLevel: 5,
       charCost: 45,
+      skin: ['#FFE0C2', '#F3B07C', '#B86B35'],
+      outfit: ['#0284C7', '#0369A1'],
+      pants: '#F8FAFC',
+      hair: '#7C2D12',
+      species: 'human',
       phrase: '¡A toda vela, grumete! ¡No perdemos el ritmo!',
       accessories: [
-        { id: 'g1', name: 'Cinta veloz', emoji: '💨', cost: 18, reqLevel: 5 },
-        { id: 'g2', name: 'Cinturón ancla', emoji: '⚓', cost: 20, reqLevel: 5 },
-        { id: 'g3', name: 'Polainas cub.', emoji: '🧦', cost: 22, reqLevel: 5 },
-        { id: 'g4', name: 'Cuerda amarre', emoji: '➰', cost: 24, reqLevel: 6 },
-        { id: 'g5', name: 'Medalla grumete', emoji: '🏅', cost: 26, reqLevel: 6 }
+        { id: 'g1', name: 'Gorra marinera', slot: 'head', color: '#F8FAFC', accent: '#0284C7', cost: 18, reqLevel: 5 },
+        { id: 'g2', name: 'Ancla dorada', slot: 'chest', color: '#FACC15', accent: '#1E3A8A', cost: 20, reqLevel: 5 },
+        { id: 'g3', name: 'Brújula mano', slot: 'hand', color: '#38BDF8', accent: '#FDE047', cost: 22, reqLevel: 5 },
+        { id: 'g4', name: 'Gafas viento', slot: 'eyes', color: '#0EA5E9', accent: '#E0F2FE', cost: 24, reqLevel: 6 },
+        { id: 'g5', name: 'Capa náutica', slot: 'back', color: '#1D4ED8', accent: '#93C5FD', cost: 26, reqLevel: 6 }
       ]
     },
     {
       id: 'criatura_azul',
       name: 'Criatura Azul Galáctica',
-      emoji: '👾',
+      masterTitle: 'Experimento Estelar #626',
       reqLevel: 6,
       charCost: 60,
+      skin: ['#60A5FA', '#2563EB', '#1E3A8A'],
+      outfit: ['#38BDF8', '#0284C7'],
+      pants: '#1D4ED8',
+      hair: '#1E40AF',
+      species: 'alien',
       phrase: '¡Bip-bup! ¡Radar espacial activado en la casa!',
       accessories: [
-        { id: 'a1', name: 'Antenas sensoras', emoji: '📡', cost: 22, reqLevel: 6 },
-        { id: 'a2', name: 'Chaqueta corta', emoji: '🧥', cost: 24, reqLevel: 6 },
-        { id: 'a3', name: 'Visor azul', emoji: '🥽', cost: 26, reqLevel: 6 },
-        { id: 'a4', name: 'Mochila propulsor', emoji: '🎒', cost: 28, reqLevel: 7 },
-        { id: 'a5', name: 'Esfera plasma', emoji: '🔮', cost: 30, reqLevel: 7 }
+        { id: 'a1', name: 'Antenas sensoras', slot: 'head', color: '#38BDF8', accent: '#FACC15', cost: 22, reqLevel: 6 },
+        { id: 'a2', name: 'Visor galáctico', slot: 'eyes', color: '#F43F5E', accent: '#FECDD3', cost: 24, reqLevel: 6 },
+        { id: 'a3', name: 'Núcleo energía', slot: 'chest', color: '#22D3EE', accent: '#FFFFFF', cost: 26, reqLevel: 6 },
+        { id: 'a4', name: 'Esfera plasma', slot: 'hand', color: '#A855F7', accent: '#F3E8FF', cost: 28, reqLevel: 7 },
+        { id: 'a5', name: 'Propulsor azul', slot: 'back', color: '#0EA5E9', accent: '#FDE047', cost: 30, reqLevel: 7 }
       ]
     },
     {
       id: 'owl',
       name: 'Búho del Faro',
-      emoji: '🦉',
+      masterTitle: 'Guardián de la Sabiduría',
       reqLevel: 7,
       charCost: 75,
+      skin: ['#D6D3D1', '#A8A29E', '#57534E'],
+      outfit: ['#78350F', '#451A03'],
+      pants: '#92400E',
+      hair: '#44403C',
+      species: 'owl',
       phrase: '¡Ju-jú! ¡La luz del faro guía tu mente!',
       accessories: [
-        { id: 'o1', name: 'Gorro farero', emoji: '🧢', cost: 25, reqLevel: 7 },
-        { id: 'o2', name: 'Lentes sabio', emoji: '👓', cost: 28, reqLevel: 7 },
-        { id: 'o3', name: 'Bufanda guardia', emoji: '🧣', cost: 30, reqLevel: 7 },
-        { id: 'o4', name: 'Linterna señal', emoji: '🔦', cost: 32, reqLevel: 8 },
-        { id: 'o5', name: 'Pluma escribano', emoji: '✒️', cost: 35, reqLevel: 8 }
+        { id: 'o1', name: 'Gorro farero', slot: 'head', color: '#F59E0B', accent: '#1E293B', cost: 25, reqLevel: 7 },
+        { id: 'o2', name: 'Lentes sabio', slot: 'eyes', color: '#FACC15', accent: '#FEF9C3', cost: 28, reqLevel: 7 },
+        { id: 'o3', name: 'Medallón faro', slot: 'chest', color: '#38BDF8', accent: '#FFFFFF', cost: 30, reqLevel: 7 },
+        { id: 'o4', name: 'Linterna señal', slot: 'hand', color: '#FDE047', accent: '#EA580C', cost: 32, reqLevel: 8 },
+        { id: 'o5', name: 'Capa nocturna', slot: 'back', color: '#312E81', accent: '#A5B4FC', cost: 35, reqLevel: 8 }
       ]
     },
     {
       id: 'hada_hielo',
       name: 'Hada del Hielo',
-      emoji: '❄️',
+      masterTitle: 'Reina de la Escarcha',
       reqLevel: 8,
       charCost: 90,
+      skin: ['#FFF1F2', '#FED7AA', '#D97706'],
+      outfit: ['#38BDF8', '#0284C7'],
+      pants: '#7DD3FC',
+      hair: '#FEF9C3',
+      species: 'human',
       phrase: '¡Un toque de escarcha y descubrimos la pista!',
       accessories: [
-        { id: 'h1', name: 'Capa escarchada', emoji: '🩵', cost: 30, reqLevel: 8 },
-        { id: 'h2', name: 'Diadema copo', emoji: '👑', cost: 32, reqLevel: 8 },
-        { id: 'h3', name: 'Varita escarcha', emoji: '🪄', cost: 35, reqLevel: 8 },
-        { id: 'h4', name: 'Botines cristal', emoji: '💎', cost: 38, reqLevel: 9 },
-        { id: 'h5', name: 'Estela helada', emoji: '✨', cost: 40, reqLevel: 9 }
+        { id: 'h1', name: 'Corona cristal', slot: 'head', color: '#BAE6FD', accent: '#FFFFFF', cost: 30, reqLevel: 8 },
+        { id: 'h2', name: 'Destello mirada', slot: 'eyes', color: '#0284C7', accent: '#E0F2FE', cost: 32, reqLevel: 8 },
+        { id: 'h3', name: 'Copo pecho', slot: 'chest', color: '#E0F2FE', accent: '#0EA5E9', cost: 35, reqLevel: 8 },
+        { id: 'h4', name: 'Varita escarcha', slot: 'hand', color: '#7DD3FC', accent: '#FFFFFF', cost: 38, reqLevel: 9 },
+        { id: 'h5', name: 'Capa helada', slot: 'back', color: '#BAE6FD', accent: '#38BDF8', cost: 40, reqLevel: 9 }
       ]
     },
     {
       id: 'gato_magico',
       name: 'Gato de Casa Mágica',
-      emoji: '🐱',
+      masterTitle: 'Maestro de las Llaves',
       reqLevel: 9,
       charCost: 110,
+      skin: ['#F8FAFC', '#E2E8F0', '#94A3B8'],
+      outfit: ['#F472B6', '#DB2777'],
+      pants: '#A855F7',
+      hair: '#F9A8D4',
+      species: 'cat',
       phrase: '¡Miau! ¡Cada habitación guarda un rincón mágico!',
       accessories: [
-        { id: 'm1', name: 'Orejas cascabel', emoji: '🐱', cost: 35, reqLevel: 9 },
-        { id: 'm2', name: 'Collar estrella', emoji: '🌟', cost: 38, reqLevel: 9 },
-        { id: 'm3', name: 'Cola felpa', emoji: '🐾', cost: 40, reqLevel: 9 },
-        { id: 'm4', name: 'Guantes huellas', emoji: '🧤', cost: 42, reqLevel: 10 },
-        { id: 'm5', name: 'Llave maestra', emoji: '🗝️', cost: 45, reqLevel: 10 }
+        { id: 'm1', name: 'Diadema felina', slot: 'head', color: '#EC4899', accent: '#FDE047', cost: 35, reqLevel: 9 },
+        { id: 'm2', name: 'Gafas estrella', slot: 'eyes', color: '#A855F7', accent: '#F3E8FF', cost: 38, reqLevel: 9 },
+        { id: 'm3', name: 'Cascabel dorado', slot: 'chest', color: '#FACC15', accent: '#B45309', cost: 40, reqLevel: 9 },
+        { id: 'm4', name: 'Llave maestra', slot: 'hand', color: '#F59E0B', accent: '#FEF08A', cost: 42, reqLevel: 10 },
+        { id: 'm5', name: 'Capa arcoíris', slot: 'back', color: '#C084FC', accent: '#F472B6', cost: 45, reqLevel: 10 }
       ]
     },
     {
       id: 'entrenador_bolsillo',
       name: 'Entrenador de Bolsillo',
-      emoji: '🧢',
+      masterTitle: 'Campeón de la Liga',
       reqLevel: 10,
       charCost: 130,
+      skin: ['#FFE0C2', '#F5B582', '#B46936'],
+      outfit: ['#2563EB', '#1D4ED8'],
+      pants: '#334155',
+      hair: '#0F172A',
+      species: 'human',
       phrase: '¡¡Yo te elijo, gran pista!! ¡Vamos por la victoria!',
       accessories: [
-        { id: 'e1', name: 'Gorra roja', emoji: '🧢', cost: 40, reqLevel: 10 },
-        { id: 'e2', name: 'Mochila campo', emoji: '🎒', cost: 42, reqLevel: 10 },
-        { id: 'e3', name: 'Cinturón cápsulas', emoji: '🔴', cost: 45, reqLevel: 10 },
-        { id: 'e4', name: 'Riñonera explor.', emoji: '👝', cost: 48, reqLevel: 11 },
-        { id: 'e5', name: 'Gorra victoria', emoji: '🏆', cost: 50, reqLevel: 11 }
+        { id: 'e1', name: 'Gorra liga', slot: 'head', color: '#DC2626', accent: '#FFFFFF', cost: 40, reqLevel: 10 },
+        { id: 'e2', name: 'Visor táctico', slot: 'eyes', color: '#1E293B', accent: '#38BDF8', cost: 42, reqLevel: 10 },
+        { id: 'e3', name: 'Insignia campeón', slot: 'chest', color: '#FACC15', accent: '#DC2626', cost: 45, reqLevel: 10 },
+        { id: 'e4', name: 'Cápsula roja', slot: 'hand', color: '#EF4444', accent: '#FFFFFF', cost: 48, reqLevel: 11 },
+        { id: 'e5', name: 'Mochila campeón', slot: 'back', color: '#16A34A', accent: '#FACC15', cost: 50, reqLevel: 11 }
       ]
     },
     {
       id: 'princesa_selva',
       name: 'Princesa de la Selva',
-      emoji: '🌿',
+      masterTitle: 'Guía de la Naturaleza',
       reqLevel: 11,
       charCost: 155,
+      skin: ['#F3C19D', '#D99362', '#9A582C'],
+      outfit: ['#EA580C', '#9A3412'],
+      pants: '#B45309',
+      hair: '#1C1917',
+      species: 'human',
       phrase: '¡El patio y el viento nos muestran el camino!',
       accessories: [
-        { id: 's1', name: 'Corona flores', emoji: '🌸', cost: 45, reqLevel: 11 },
-        { id: 's2', name: 'Brazalete liana', emoji: '🌿', cost: 48, reqLevel: 11 },
-        { id: 's3', name: 'Medallón ámbar', emoji: '🧡', cost: 50, reqLevel: 11 },
-        { id: 's4', name: 'Sandalias ruta', emoji: '👡', cost: 52, reqLevel: 12 },
-        { id: 's5', name: 'Compás botánico', emoji: '🧭', cost: 55, reqLevel: 12 }
+        { id: 's1', name: 'Corona flores', slot: 'head', color: '#F43F5E', accent: '#4ADE80', cost: 45, reqLevel: 11 },
+        { id: 's2', name: 'Pintura explor.', slot: 'eyes', color: '#0D9488', accent: '#99F6E4', cost: 48, reqLevel: 11 },
+        { id: 's3', name: 'Corazón oceánico', slot: 'chest', color: '#2DD4BF', accent: '#CCFBF1', cost: 50, reqLevel: 11 },
+        { id: 's4', name: 'Remo guía', slot: 'hand', color: '#92400E', accent: '#FDE68A', cost: 52, reqLevel: 12 },
+        { id: 's5', name: 'Capa tropical', slot: 'back', color: '#15803D', accent: '#FACC15', cost: 55, reqLevel: 12 }
       ]
     },
     {
       id: 'guardian_lampara',
       name: 'Guardián de la Lámpara',
-      emoji: '🪔',
+      masterTitle: 'Genio de los Enigmas',
       reqLevel: 12,
       charCost: 180,
+      skin: ['#60A5FA', '#1D4ED8', '#1E3A8A'],
+      outfit: ['#FACC15', '#CA8A04'],
+      pants: '#1E40AF',
+      hair: '#0F172A',
+      species: 'genie',
       phrase: '¡Tres deseos... digo, tres pistas para el gran botín!',
       accessories: [
-        { id: 'l1', name: 'Turbante gema', emoji: '🟣', cost: 50, reqLevel: 12 },
-        { id: 'l2', name: 'Chaleco dorado', emoji: '🦺', cost: 52, reqLevel: 12 },
-        { id: 'l3', name: 'Lámpara mágica', emoji: '🪔', cost: 55, reqLevel: 12 },
-        { id: 'l4', name: 'Pulseras bronce', emoji: '🥉', cost: 58, reqLevel: 13 },
-        { id: 'l5', name: 'Pergamino enigma', emoji: '📜', cost: 60, reqLevel: 13 }
+        { id: 'l1', name: 'Turbante gema', slot: 'head', color: '#F8FAFC', accent: '#EF4444', cost: 50, reqLevel: 12 },
+        { id: 'l2', name: 'Mirada mística', slot: 'eyes', color: '#FACC15', accent: '#FFFFFF', cost: 52, reqLevel: 12 },
+        { id: 'l3', name: 'Brazalete oro', slot: 'chest', color: '#F59E0B', accent: '#FEF08A', cost: 55, reqLevel: 12 },
+        { id: 'l4', name: 'Lámpara mágica', slot: 'hand', color: '#FACC15', accent: '#38BDF8', cost: 58, reqLevel: 13 },
+        { id: 'l5', name: 'Manto estelar', slot: 'back', color: '#4338CA', accent: '#FACC15', cost: 60, reqLevel: 13 }
       ]
     },
     {
       id: 'pirata_mares_sur',
       name: 'Pirata de los Mares del Sur',
-      emoji: '🏴',
+      masterTitle: 'Almirante Legendario',
       reqLevel: 13,
       charCost: 210,
+      skin: ['#F6C39E', '#D99464', '#8C4D23'],
+      outfit: ['#991B1B', '#450A0A'],
+      pants: '#1E293B',
+      hair: '#292524',
+      species: 'pirate',
       phrase: '¡Ningún tesoro se resiste a la tripulación de los mares del sur!',
       accessories: [
-        { id: 'n1', name: 'Bicornio pluma', emoji: '🎩', cost: 55, reqLevel: 13 },
-        { id: 'n2', name: 'Parche insignia', emoji: '🎖️', cost: 58, reqLevel: 13 },
-        { id: 'n3', name: 'Catalejo dorado', emoji: '🔭', cost: 60, reqLevel: 13 },
-        { id: 'n4', name: 'Capa carmesí', emoji: '🟥', cost: 65, reqLevel: 14 },
-        { id: 'n5', name: 'Cofre reliquia', emoji: '🧰', cost: 70, reqLevel: 14 }
+        { id: 'n1', name: 'Bicornio pluma', slot: 'head', color: '#111827', accent: '#EF4444', cost: 55, reqLevel: 13 },
+        { id: 'n2', name: 'Parche dorado', slot: 'eyes', color: '#B45309', accent: '#FDE047', cost: 58, reqLevel: 13 },
+        { id: 'n3', name: 'Insignia real', slot: 'chest', color: '#FACC15', accent: '#DC2626', cost: 60, reqLevel: 13 },
+        { id: 'n4', name: 'Sable reliquia', slot: 'hand', color: '#E2E8F0', accent: '#FACC15', cost: 65, reqLevel: 14 },
+        { id: 'n5', name: 'Capa almirante', slot: 'back', color: '#7F1D1D', accent: '#FACC15', cost: 70, reqLevel: 14 }
       ]
     },
     {
       id: 'heroe_estelar',
       name: 'Héroe Estelar Cósmico',
-      emoji: '🚀',
+      masterTitle: 'Leyenda Galáctica',
       reqLevel: 15,
       charCost: 250,
+      skin: ['#FFE4C4', '#F4B284', '#B46936'],
+      outfit: ['#F8FAFC', '#CBD5E1'],
+      pants: '#16A34A',
+      hair: '#4C1D95',
+      species: 'astronaut',
       phrase: '¡Más allá de las estrellas, el tesoro ya es nuestro!',
       accessories: [
-        { id: 'c1', name: 'Casco arcoíris', emoji: '🌈', cost: 65, reqLevel: 15 },
-        { id: 'c2', name: 'Capa constelación', emoji: '🌌', cost: 70, reqLevel: 15 },
-        { id: 'c3', name: 'Botas neón', emoji: '⚡', cost: 75, reqLevel: 15 },
-        { id: 'c4', name: 'Guante energía', emoji: '🧤', cost: 80, reqLevel: 15 },
-        { id: 'c5', name: 'Estela cometa', emoji: '☄️', cost: 85, reqLevel: 15 }
+        { id: 'c1', name: 'Casco cósmico', slot: 'head', color: '#38BDF8', accent: '#FACC15', cost: 65, reqLevel: 15 },
+        { id: 'c2', name: 'Visor láser', slot: 'eyes', color: '#22C55E', accent: '#DCFCE7', cost: 70, reqLevel: 15 },
+        { id: 'c3', name: 'Panel estelar', slot: 'chest', color: '#EF4444', accent: '#38BDF8', cost: 75, reqLevel: 15 },
+        { id: 'c4', name: 'Guante energía', slot: 'hand', color: '#A855F7', accent: '#FDE047', cost: 80, reqLevel: 15 },
+        { id: 'c5', name: 'Alas cohete', slot: 'back', color: '#7C3AED', accent: '#38BDF8', cost: 85, reqLevel: 15 }
       ]
     }
+  ];
+
+  function buildCharacterSVG(charObj, equippedAccIds = [], size = 76, mood = 'idle') {
+    const uid = `${charObj.id}_${size}_${Math.random().toString(36).slice(2, 6)}`;
+    const eqSet = new Set(equippedAccIds || []);
+    const hasSlot = (slotName) => charObj.accessories.some(a => a.slot === slotName && eqSet.has(a.id));
+    const getAcc = (slotName) => charObj.accessories.find(a => a.slot === slotName && eqSet.has(a.id));
+
+    const backAcc = getAcc('back');
+    const headAcc = getAcc('head');
+    const eyesAcc = getAcc('eyes');
+    const chestAcc = getAcc('chest');
+    const handAcc = getAcc('hand');
+
+    const [skinLight, skinMid, skinDark] = charObj.skin;
+    const [outLight, outDark] = charObj.outfit;
+
+    let mouthPath = 'M53 50 Q60 56 67 50';
+    let browL = 'M47 35 Q51 32 55 35';
+    let browR = 'M65 35 Q69 32 73 35';
+    if (mood === 'hot') {
+      mouthPath = 'M51 49 Q60 59 69 49';
+      browL = 'M47 33 Q51 30 55 33';
+      browR = 'M65 33 Q69 30 73 33';
+    } else if (mood === 'cold') {
+      mouthPath = 'M53 53 Q60 48 67 53';
+      browL = 'M47 36 Q51 34 55 33';
+      browR = 'M65 33 Q69 34 73 36';
+    }
+
+    let speciesEars = '';
+    if (charObj.species === 'mouse') {
+      speciesEars = `
+        <circle cx="38" cy="22" r="10" fill="${charObj.hair}" stroke="#0F172A" stroke-width="2" />
+        <circle cx="82" cy="22" r="10" fill="${charObj.hair}" stroke="#0F172A" stroke-width="2" />
+        <circle cx="38" cy="22" r="5" fill="#FCA5A5" />
+        <circle cx="82" cy="22" r="5" fill="#FCA5A5" />
+      `;
+    } else if (charObj.species === 'cat') {
+      speciesEars = `
+        <polygon points="38,32 42,13 53,24" fill="${skinMid}" stroke="#475569" stroke-width="2" stroke-linejoin="round" />
+        <polygon points="82,32 78,13 67,24" fill="${skinMid}" stroke="#475569" stroke-width="2" stroke-linejoin="round" />
+        <polygon points="41,28 43,17 50,24" fill="#F9A8D4" />
+        <polygon points="79,28 77,17 70,24" fill="#F9A8D4" />
+      `;
+    } else if (charObj.species === 'alien') {
+      speciesEars = `
+        <path d="M40 31 Q23 18 26 32 Q30 39 41 39 Z" fill="${skinMid}" stroke="#1E3A8A" stroke-width="2" />
+        <path d="M80 31 Q97 18 94 32 Q90 39 79 39 Z" fill="${skinMid}" stroke="#1E3A8A" stroke-width="2" />
+      `;
+    } else if (charObj.species === 'owl' || charObj.species === 'bird') {
+      speciesEars = `
+        <polygon points="41,28 44,14 52,23" fill="${charObj.hair}" stroke="#1E293B" stroke-width="1.8" />
+        <polygon points="79,28 76,14 68,23" fill="${charObj.hair}" stroke="#1E293B" stroke-width="1.8" />
+      `;
+    }
+
+    const backLayer = backAcc ? `
+      <path d="M34 56 Q18 82 17 101 L103 101 Q102 82 86 56 Z"
+            fill="${backAcc.color}" stroke="${backAcc.accent}" stroke-width="2.2" stroke-linejoin="round" />
+    ` : '';
+
+    const chestLayer = chestAcc ? `
+      <circle cx="60" cy="69" r="5.5" fill="${chestAcc.color}" stroke="${chestAcc.accent}" stroke-width="2" />
+      <circle cx="60" cy="69" r="2" fill="#FFFFFF" />
+    ` : `
+      <circle cx="60" cy="77" r="2.2" fill="#FDE047" stroke="#78350F" stroke-width="1.2" />
+    `;
+
+    const eyesLayer = eyesAcc ? `
+      <rect x="44" y="36" width="14" height="9" rx="3" fill="${eyesAcc.color}" stroke="${eyesAcc.accent}" stroke-width="1.6" />
+      <rect x="62" y="36" width="14" height="9" rx="3" fill="${eyesAcc.color}" stroke="${eyesAcc.accent}" stroke-width="1.6" />
+      <line x1="58" y1="40" x2="62" y2="40" stroke="${eyesAcc.accent}" stroke-width="2" />
+    ` : '';
+
+    const headLayer = headAcc ? `
+      <path d="M37 31 Q60 10 83 31 Q60 25 37 31 Z" fill="${headAcc.color}" stroke="#0F172A" stroke-width="2" />
+      <rect x="35" y="29" width="50" height="5" rx="2.5" fill="${headAcc.accent}" stroke="#0F172A" stroke-width="1.4" />
+      <circle cx="60" cy="21" r="3" fill="${headAcc.accent}" />
+    ` : '';
+
+    const handLayer = handAcc ? `
+      <g>
+        <line x1="96" y1="84" x2="108" y2="56" stroke="${handAcc.accent}" stroke-width="3.2" stroke-linecap="round" />
+        <circle cx="108" cy="54" r="6" fill="${handAcc.color}" stroke="#0F172A" stroke-width="1.8" />
+      </g>
+    ` : '';
+
+    const beakHtml = (charObj.species === 'bird' || charObj.species === 'owl')
+      ? `<polygon points="56,44 64,44 60,51" fill="#F59E0B" stroke="#78350F" stroke-width="1.5" />`
+      : '';
+
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="skin_${uid}" cx="42%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="${skinLight}" />
+            <stop offset="70%" stop-color="${skinMid}" />
+            <stop offset="100%" stop-color="${skinDark}" />
+          </radialGradient>
+          <linearGradient id="out_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${outLight}" />
+            <stop offset="100%" stop-color="${outDark}" />
+          </linearGradient>
+          <filter id="sh_${uid}" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.22" />
+          </filter>
+        </defs>
+
+        <ellipse cx="60" cy="112" rx="29" ry="5.5" fill="rgba(15, 23, 42, 0.22)" />
+        ${backLayer}
+
+        <!-- Piernas y calzado -->
+        <rect x="44" y="84" width="12" height="20" rx="5" fill="${charObj.pants}" stroke="#0F172A" stroke-width="2" />
+        <rect x="64" y="84" width="12" height="20" rx="5" fill="${charObj.pants}" stroke="#0F172A" stroke-width="2" />
+        <path d="M41 99 H58 V106 Q58 109 55 109 H44 Q41 109 41 106 Z" fill="#451A03" stroke="#0F172A" stroke-width="1.8" />
+        <path d="M62 99 H79 V106 Q79 109 76 109 H65 Q62 109 62 106 Z" fill="#451A03" stroke="#0F172A" stroke-width="1.8" />
+
+        <!-- Torso -->
+        <path d="M35 59 Q60 53 85 59 L89 88 H31 Z" fill="url(#out_${uid})" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round" />
+        <path d="M48 58 L60 73 L72 58" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        ${chestLayer}
+
+        <!-- Brazos -->
+        <path d="M35 61 L20 81 L27 86 L40 70" fill="url(#skin_${uid})" stroke="#0F172A" stroke-width="2" stroke-linejoin="round" />
+        <path d="M85 61 L100 81 L93 86 L80 70" fill="url(#skin_${uid})" stroke="#0F172A" stroke-width="2" stroke-linejoin="round" />
+        ${handLayer}
+
+        <!-- Orejas/rasgos de especie -->
+        ${speciesEars}
+
+        <!-- Cabeza -->
+        <circle cx="60" cy="39" r="21" fill="url(#skin_${uid})" stroke="#0F172A" stroke-width="2.2" filter="url(#sh_${uid})" />
+
+        <!-- Mejillas -->
+        <ellipse cx="45" cy="46" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.35" />
+        <ellipse cx="75" cy="46" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.35" />
+
+        <!-- Cejas y ojos -->
+        <path d="${browL}" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />
+        <path d="${browR}" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />
+        <ellipse cx="51" cy="41" rx="3.3" ry="4" fill="#0F172A" />
+        <ellipse cx="69" cy="41" rx="3.3" ry="4" fill="#0F172A" />
+        <circle cx="52.2" cy="39.5" r="1.4" fill="#FFFFFF" />
+        <circle cx="70.2" cy="39.5" r="1.4" fill="#FFFFFF" />
+
+        ${beakHtml}
+        <path d="${mouthPath}" fill="none" stroke="#7C2D12" stroke-width="2.4" stroke-linecap="round" />
+
+        <!-- Cabello -->
+        <path d="M39 36 Q41 16 60 16 Q79 16 81 36 Q71 27 61 29 Q56 35 53 29 Q45 28 39 36 Z"
+              fill="${charObj.hair}" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round" />
+
+        ${eyesLayer}
+        ${headLayer}
+      </svg>
+    `;
+  }
+
+  function buildAccessoryBadgeSVG(acc, size = 34) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="24" cy="24" r="20" fill="${acc.color}" stroke="${acc.accent}" stroke-width="3" />
+        <circle cx="18" cy="17" r="4" fill="rgba(255,255,255,0.45)" />
+        <polygon points="24,13 27,21 35,21 29,26 31,34 24,29 17,34 19,26 13,21 21,21" fill="${acc.accent}" />
+      </svg>
+    `;
+  }
+
+  const LIGHTNING_PROMPTS = [
+    '⚡ ¡15 segundos! Encuentra y toca algo de color AZUL en esta habitación.',
+    '⚡ ¡15 segundos! Señala algo suave y algo duro cerca de ti.',
+    '⚡ ¡15 segundos! Encuentra un objeto redondo en este espacio.',
+    '⚡ ¡15 segundos! Cuenta cuántas puertas o ventanas ves desde aquí.',
+    '⚡ ¡15 segundos! Toca algo de color VERDE o AMARILLO en este sector.'
   ];
 
   const PRESET_STORIES = [
@@ -1238,9 +1550,9 @@
       title: '🗺️ El Mapa Perdido del Living',
       prize: 'Cofre del Capitán 🏴‍☠️',
       clues: [
-        { text: 'El Capitán Barnaby dejó su bitácora cerca del sofá o la mesa del living.', x: 74, y: 83, env: 'indoor', challengeId: 'pirate', customChallenge: '', customAnswer: '', extraHint: 'Revisa bajo o junto a un cojín o mesa baja.', photo: null, audio: null },
-        { text: '¡Buena pista! Ahora revisa en el baño o junto a una toalla.', x: 71, y: 52, env: 'indoor', challengeId: 'color', customChallenge: '', customAnswer: '', extraHint: 'Mira a la altura de tus manos cerca del lavamanos o toallero.', photo: null, audio: null },
-        { text: '¡Última parada antes del botín! Mira hacia el quincho o terraza.', x: 82, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa en la zona exterior sin tocar cosas calientes.', photo: null, audio: null }
+        { text: 'El Capitán Barnaby dejó su bitácora cerca del sofá o la mesa del living.', x: 74, y: 83, env: 'indoor', isDecoy: false, challengeId: 'pirate', customChallenge: '', customAnswer: '', extraHint: 'Revisa bajo o junto a un cojín o mesa baja.', photo: null, audio: null },
+        { text: '¡Buena pista! Ahora revisa en el baño o junto a una toalla.', x: 71, y: 52, env: 'indoor', isDecoy: false, challengeId: 'color', customChallenge: '', customAnswer: '', extraHint: 'Mira a la altura de tus manos cerca del lavamanos o toallero.', photo: null, audio: null },
+        { text: '¡Última parada antes del botín! Mira hacia el quincho o terraza.', x: 82, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa en la zona exterior sin tocar cosas calientes.', photo: null, audio: null }
       ]
     },
     {
@@ -1248,9 +1560,9 @@
       title: '🌿 Expedición al Patio y Quincho',
       prize: 'Linterna de Explorador 🔦',
       clues: [
-        { text: 'Sal al patio o jardín y busca cerca del pasto o las plantas.', x: 32, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca cerca de una maceta, árbol o borde del pasto.', photo: null, audio: null },
-        { text: 'Cruza hacia el quincho o terraza y revisa con cuidado.', x: 82, y: 18, env: 'outdoor', challengeId: 'shade_find', customChallenge: '', customAnswer: '', extraHint: 'Mira en un sector con sombra o sobre una banca.', photo: null, audio: null },
-        { text: 'Vuelve al interior por el pasillo o dormitorio para hallar la pista final.', x: 40, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de la cama o al costado del clóset.', photo: null, audio: null }
+        { text: 'Sal al patio o jardín y busca cerca del pasto o las plantas.', x: 32, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca cerca de una maceta, árbol o borde del pasto.', photo: null, audio: null },
+        { text: 'Cruza hacia el quincho o terraza y revisa con cuidado.', x: 82, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'shade_find', customChallenge: '', customAnswer: '', extraHint: 'Mira en un sector con sombra o sobre una banca.', photo: null, audio: null },
+        { text: 'Vuelve al interior por el pasillo o dormitorio para hallar la pista final.', x: 40, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de la cama o al costado del clóset.', photo: null, audio: null }
       ]
     },
     {
@@ -1258,9 +1570,9 @@
       title: '🧩 El Enigma de la Casa Misteriosa',
       prize: 'Medalla del Gran Navegante 🏅',
       clues: [
-        { text: 'Primer enigma: busca en el espacio donde se descansa o duerme.', x: 40, y: 52, env: 'indoor', challengeId: 'riddle_clock', customChallenge: '', customAnswer: '', extraHint: 'Es un dormitorio de la casa.', photo: null, audio: null },
-        { text: 'Segundo enigma: revisa en el living comedor alrededor de los asientos.', x: 74, y: 83, env: 'indoor', challengeId: 'riddle_dark', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca del sofá o el comedor.', photo: null, audio: null },
-        { text: 'Enigma final: ve hacia el patio o la zona exterior para reclamar el tesoro.', x: 35, y: 18, env: 'outdoor', challengeId: 'speed15', customChallenge: '', customAnswer: '', extraHint: 'Es la zona verde o patio al aire libre.', photo: null, audio: null }
+        { text: 'Primer enigma: busca en el espacio donde se descansa o duerme.', x: 40, y: 52, env: 'indoor', isDecoy: false, challengeId: 'riddle_clock', customChallenge: '', customAnswer: '', extraHint: 'Es un dormitorio de la casa.', photo: null, audio: null },
+        { text: 'Segundo enigma: revisa en el living comedor alrededor de los asientos.', x: 74, y: 83, env: 'indoor', isDecoy: false, challengeId: 'riddle_dark', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca del sofá o el comedor.', photo: null, audio: null },
+        { text: 'Enigma final: ve hacia el patio o la zona exterior para reclamar el tesoro.', x: 35, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'speed15', customChallenge: '', customAnswer: '', extraHint: 'Es la zona verde o patio al aire libre.', photo: null, audio: null }
       ]
     }
   ];
@@ -1317,9 +1629,9 @@
         name: 'Explorador 1',
         step: 0,
         clues: [
-          { text: `En ${houseTitle}: empieza buscando en el living comedor.`, x: startA.x, y: startA.y, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca del sofá o la mesa principal.', photo: null, audio: null },
-          { text: `En ${houseTitle}: revisa cerca del baño o junto a la toalla.`, x: 71, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa a la altura de tus manos sin mojar nada.', photo: null, audio: null },
-          { text: `¡Último paso en ${houseTitle}! Mira hacia el patio o terraza.`, x: 35, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca al aire libre cerca de plantas o sombra.', photo: null, audio: null }
+          { text: `En ${houseTitle}: empieza buscando en el living comedor.`, x: startA.x, y: startA.y, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca del sofá o la mesa principal.', photo: null, audio: null },
+          { text: `En ${houseTitle}: revisa cerca del baño o junto a la toalla.`, x: 71, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Revisa a la altura de tus manos sin mojar nada.', photo: null, audio: null },
+          { text: `¡Último paso en ${houseTitle}! Mira hacia el patio o terraza.`, x: 35, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Busca al aire libre cerca de plantas o sombra.', photo: null, audio: null }
         ]
       },
       {
@@ -1327,8 +1639,8 @@
         name: 'Explorador 2',
         step: 0,
         clues: [
-          { text: `Ruta 2 en ${houseTitle}: sal al patio y busca cerca del pasto.`, x: startB.x, y: startB.y, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca del borde del pasto o macetas.', photo: null, audio: null },
-          { text: `Ruta 2 en ${houseTitle}: revisa en el dormitorio o pasillo.`, x: 40, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira alrededor de la cama o cerca de la puerta.', photo: null, audio: null }
+          { text: `Ruta 2 en ${houseTitle}: sal al patio y busca cerca del pasto.`, x: startB.x, y: startB.y, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca del borde del pasto o macetas.', photo: null, audio: null },
+          { text: `Ruta 2 en ${houseTitle}: revisa en el dormitorio o pasillo.`, x: 40, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira alrededor de la cama o cerca de la puerta.', photo: null, audio: null }
         ]
       }
     ];
@@ -1381,6 +1693,7 @@
   let pirateTapCount = 0;
   let remainingTime = 45;
   let timerInterval = null;
+  let lightningInterval = null;
   let currentStepScored = false;
   let extraHintUnlockedForStep = false;
   let progressiveStage = 0;
@@ -1389,7 +1702,6 @@
   let activeEventText = '';
   let logRecordedForCurrentFinish = false;
 
-  // Curva exigente: 35 XP por nivel
   function getPlayerLevel() {
     return Math.max(1, 1 + Math.floor((appData.xp || 0) / 35));
   }
@@ -1453,7 +1765,6 @@
     return charObj.accessories.filter(a => unlockedSet.has(a.id)).length;
   }
 
-  // Etapa actual = primer personaje que aún no tiene desbloqueados los 5 accesorios o aún no está desbloqueado
   function getCurrentStageCharacter() {
     for (const ch of PIRATE_CHARACTERS) {
       const accCount = getUnlockedAccCountForChar(ch);
@@ -1475,13 +1786,22 @@
 
   function updateEquippedAccessoriesLabel() {
     const el = document.getElementById('equippedAccessoriesText');
+    const masterChip = document.getElementById('masterTitleChip');
     if (!el) return;
     const ch = getEquippedCharacter();
     const eqList = getEquippedAccessoriesForChar(ch.id);
     if (!eqList.length) {
       el.textContent = 'Accesorios: ninguno equipado';
     } else {
-      el.textContent = `Accesorios: ${eqList.map(a => `${a.emoji} ${a.name}`).join(' · ')}`;
+      el.textContent = `Accesorios: ${eqList.map(a => a.name).join(' · ')}`;
+    }
+    if (masterChip) {
+      if (eqList.length >= ch.accessories.length) {
+        masterChip.textContent = `✨ ${ch.masterTitle} (5/5)`;
+        masterChip.classList.remove('hidden');
+      } else {
+        masterChip.classList.add('hidden');
+      }
     }
   }
 
@@ -1495,9 +1815,13 @@
     const totalAcc = stageChar.accessories.length;
     const allAccDone = accCount >= totalAcc;
     const isStageCharUnlocked = appData.unlockedCharacters.includes(stageChar.id);
-    const currentLevel = getPlayerLevel();
 
     const equippedIds = (appData.equippedAccessoriesByChar && appData.equippedAccessoriesByChar[stageChar.id]) || [];
+
+    const dotsHtml = stageChar.accessories.map(acc => {
+      const hasAcc = (appData.unlockedAccessories || []).includes(acc.id);
+      return `<span class="kit-dot ${hasAcc ? 'done' : ''}" title="${acc.name}"></span>`;
+    }).join('');
 
     const accCardsHtml = stageChar.accessories.map(acc => {
       const isAccUnlocked = (appData.unlockedAccessories || []).includes(acc.id);
@@ -1505,7 +1829,7 @@
       if (isAccUnlocked) {
         return `
           <div class="acc-card ${isAccEquipped ? 'equipped' : ''}">
-            <div style="font-size:1.2rem;">${acc.emoji}</div>
+            <div style="display:flex; justify-content:center; margin-bottom:2px;">${buildAccessoryBadgeSVG(acc, 32)}</div>
             <div>${acc.name}</div>
             <button class="btn ${isAccEquipped ? 'btn-secondary' : 'btn-outline'} btn-sm" style="margin-top:5px; width:100%;" onclick="toggleEquipAccessory('${stageChar.id}', '${acc.id}')">
               ${isAccEquipped ? '✓ Puesto' : 'Equipar'}
@@ -1515,7 +1839,7 @@
       }
       return `
         <div class="acc-card">
-          <div style="font-size:1.2rem;">${acc.emoji}</div>
+          <div style="display:flex; justify-content:center; margin-bottom:2px;">${buildAccessoryBadgeSVG(acc, 32)}</div>
           <div>${acc.name}</div>
           <div style="font-size:0.68rem; color:var(--muted); margin-top:2px;">Nv.${acc.reqLevel} · ${acc.cost} 🪙</div>
           <button class="btn btn-outline btn-sm" style="margin-top:5px; width:100%;" onclick="unlockAccessory('${acc.id}', ${acc.cost}, ${acc.reqLevel})">
@@ -1548,7 +1872,13 @@
 
     document.getElementById('activeStageBox').innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-        <strong style="font-size:0.86rem; color:#9A3412;">🎒 Paso 1: Accesorios de ${stageChar.emoji} ${stageChar.name}</strong>
+        <div style="display:flex; align-items:center; gap:8px;">
+          ${buildCharacterSVG(stageChar, equippedIds, 46, 'idle')}
+          <div>
+            <strong style="font-size:0.86rem; color:#9A3412;">🎒 Paso 1: Accesorios de ${stageChar.name}</strong>
+            <div class="kit-dots">${dotsHtml}</div>
+          </div>
+        </div>
         <span class="badge">${accCount}/${totalAcc} accesorios</span>
       </div>
       <div class="acc-grid">${accCardsHtml}</div>
@@ -1562,6 +1892,7 @@
       const unlocked = appData.unlockedCharacters.includes(ch.id);
       const equipped = appData.equippedCharacter === ch.id;
       const cAccCount = getUnlockedAccCountForChar(ch);
+      const chEqIds = (appData.equippedAccessoriesByChar && appData.equippedAccessoriesByChar[ch.id]) || [];
       const card = document.createElement('div');
       card.className = `char-card ${equipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}`;
 
@@ -1575,7 +1906,7 @@
       }
 
       card.innerHTML = `
-        <div style="font-size:1.3rem;">${ch.emoji}</div>
+        <div style="display:flex; justify-content:center;">${buildCharacterSVG(ch, chEqIds, 54, 'idle')}</div>
         <div>${ch.name}</div>
         <div style="font-size:0.68rem; color:var(--muted);">Nv.${ch.reqLevel} · ${cAccCount}/5 acc.</div>
         ${btnHtml}
@@ -1614,6 +1945,7 @@
     persistData();
     renderStageAndCharactersShop();
     updateMascot('hot', '¡Nuevo accesorio desbloqueado y equipado!');
+    renderBlueprint('kidsBlueprint', false);
     playRadarTone('warm');
   }
 
@@ -1628,6 +1960,8 @@
     appData.equippedAccessoriesByChar = mapByChar;
     persistData();
     renderStageAndCharactersShop();
+    updateMascot('idle');
+    renderBlueprint('kidsBlueprint', false);
   }
 
   function unlockStageCharacter(charId, charCost, reqLevel) {
@@ -1654,7 +1988,8 @@
     document.getElementById('pirateCoinsCount').textContent = appData.coins;
     persistData();
     renderStageAndCharactersShop();
-    updateMascot('hot', `¡Has desbloqueado a ${ch.emoji} ${ch.name}!`);
+    renderBlueprint('kidsBlueprint', false);
+    updateMascot('hot', `¡Has desbloqueado a ${ch.name}!`);
     playRadarTone('hit');
   }
 
@@ -1663,7 +1998,79 @@
     appData.equippedCharacter = id;
     persistData();
     renderStageAndCharactersShop();
+    renderBlueprint('kidsBlueprint', false);
     updateMascot('idle');
+  }
+
+  function askCharacterAdvice() {
+    const player = getActivePlayer();
+    const cluesList = getEffectiveClues(player);
+    const step = getCurrentStep();
+    const clue = cluesList[step];
+    const ch = getEquippedCharacter();
+    if (!clue) return;
+    const targetZone = getZoneAt(clue.x, clue.y);
+    const remaining = Math.max(1, cluesList.length - step);
+
+    if (clue.isDecoy) {
+      updateMascot('hot', `${ch.name} susurra: "¡Ojo! Esta pista tiene pinta de señuelo divertido, revisa y cobra tus monedas."`);
+      playRadarTone('warm');
+      return;
+    }
+
+    if (kidPlayerPos) {
+      const currentZone = getZoneAt(kidPlayerPos.x, kidPlayerPos.y);
+      if (currentZone && targetZone && currentZone.id === targetZone.id) {
+        updateMascot('hot', `${ch.name}: "¡Ya estás en ${targetZone.name}! Mira con calma alrededor y marca '¡Ya llegué aquí!'"`);
+        playRadarTone('hit');
+        return;
+      }
+      if (currentZone && targetZone) {
+        updateMascot('idle', `${ch.name}: "Ahora estás en ${currentZone.name}, pero el objetivo apunta hacia ${targetZone.name}. Te faltan ${remaining} pista(s)."`);
+        playRadarTone('warm');
+        return;
+      }
+    }
+
+    updateMascot('idle', `${ch.name}: "Toca en el plano dónde estás parado ahora y te digo si vas frío o caliente hacia ${targetZone ? targetZone.name : 'la meta'}."`);
+    playRadarTone('warm');
+  }
+
+  function startLightningChallenge() {
+    clearInterval(lightningInterval);
+    const box = document.getElementById('lightningBox');
+    const promptText = LIGHTNING_PROMPTS[Math.floor(Math.random() * LIGHTNING_PROMPTS.length)];
+    let sec = 15;
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span>${promptText}</span>
+        <strong id="lightningSec" style="color:#1D4ED8; white-space:nowrap;">⏱️ 15s</strong>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="finishLightningChallenge()">✅ ¡Lo logré! (+6 🪙)</button>
+    `;
+    playRadarTone('warm');
+    lightningInterval = setInterval(() => {
+      sec--;
+      const el = document.getElementById('lightningSec');
+      if (el) el.textContent = `⏱️ ${Math.max(0, sec)}s`;
+      if (sec <= 0) {
+        clearInterval(lightningInterval);
+        box.innerHTML = `<div>⏱️ ¡Tiempo del reto relámpago terminado! Puedes intentar otro cuando quieras.</div>`;
+      }
+    }, 1000);
+  }
+
+  function finishLightningChallenge() {
+    clearInterval(lightningInterval);
+    const box = document.getElementById('lightningBox');
+    if (appData.isPro) {
+      addXpAndCoins(6, 8);
+      renderStageAndCharactersShop();
+    }
+    box.innerHTML = `<div style="color:#15803D;">🎉 ¡Reto relámpago superado!${appData.isPro ? ' (+6 🪙 · +8 XP)' : ''}</div>`;
+    updateMascot('hot', '¡Qué rapidez! Reto relámpago completado.');
+    playRadarTone('hit');
   }
 
   function setEnvFilter(mode, btnEl) {
@@ -1822,21 +2229,30 @@
     logRecordedForCurrentFinish = true;
     addXpAndCoins(10, 20);
     const entry = {
+      mapTitle,
+      playerName,
       title: `${mapTitle} (${playerName})`,
       prize: prizeName,
       level: getPlayerLevel(),
       coins: appData.coins || 0,
       date: new Date().toLocaleDateString('es-CL')
     };
-    appData.completedLogs = [entry, ...(appData.completedLogs || [])].slice(0, 8);
+    appData.completedLogs = [entry, ...(appData.completedLogs || [])].slice(0, 12);
     persistData();
     renderCompletedLog();
   }
 
   function renderCompletedLog() {
     const box = document.getElementById('completedLogList');
+    const streakBadge = document.getElementById('streakHousesBadge');
     if (!box) return;
     const logs = appData.completedLogs || [];
+
+    const distinctHouses = new Set(logs.map(l => l.mapTitle || l.title)).size;
+    if (streakBadge) {
+      streakBadge.textContent = `🏠 ${distinctHouses} casa(s) · 👥 ${logs.length} ruta(s)`;
+    }
+
     if (!logs.length) {
       box.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Aún no hay misiones cerradas. ¡Completa una ruta para registrar tu logro!</div>`;
       return;
@@ -1904,6 +2320,36 @@
     appData.activeMapId = newId;
     persistData();
     renderParentsEditor();
+  }
+
+  function moveClueOrder(idx, delta) {
+    const player = getActivePlayer();
+    const newIdx = idx + delta;
+    if (newIdx < 0 || newIdx >= player.clues.length) return;
+    const temp = player.clues[idx];
+    player.clues[idx] = player.clues[newIdx];
+    player.clues[newIdx] = temp;
+    persistData();
+    renderCluesEditor();
+    renderBlueprint('parentsBlueprint', true);
+    if (editorSubTab === 'markers') renderMarkersBar();
+  }
+
+  function duplicateClue(idx) {
+    const player = getActivePlayer();
+    const maxClues = appData.isPro ? 8 : 3;
+    if (player.clues.length >= maxClues) {
+      alert(`En plan ${appData.isPro ? 'Pro' : 'Gratis'} el máximo es ${maxClues} pistas por jugador.`);
+      return;
+    }
+    const copy = JSON.parse(JSON.stringify(player.clues[idx]));
+    copy.x = Math.min(92, copy.x + 6);
+    copy.y = Math.min(92, copy.y + 6);
+    player.clues.splice(idx + 1, 0, copy);
+    persistData();
+    renderCluesEditor();
+    renderBlueprint('parentsBlueprint', true);
+    if (editorSubTab === 'markers') renderMarkersBar();
   }
 
   function previewClueInKidsMode(idx) {
@@ -1975,29 +2421,29 @@
   function updateMascot(status, customText = '') {
     const wrap = document.getElementById('pirateAvatarWrap');
     const dialogue = document.getElementById('mascotDialogue');
-    const mouth = document.getElementById('pirateMouthSvg');
     const badge = document.getElementById('proBadge');
     const titleEl = document.getElementById('equippedCharacterTitle');
     const charObj = getEquippedCharacter();
+    const eqIds = (appData.equippedAccessoriesByChar && appData.equippedAccessoriesByChar[charObj.id]) || [];
 
     if (!wrap || !dialogue) return;
-    if (titleEl) titleEl.textContent = `${charObj.emoji} ${charObj.name}`;
+    if (titleEl) titleEl.textContent = charObj.name;
     updateEquippedAccessoriesLabel();
+
+    const mood = status === 'hot' ? 'hot' : (status === 'cold' ? 'cold' : 'idle');
+    wrap.innerHTML = buildCharacterSVG(charObj, eqIds, 76, mood);
 
     wrap.className = 'pirate-tap';
     if (badge) badge.classList.toggle('hidden', !appData.isPro);
 
     if (status === 'hot') {
       wrap.classList.add('happy');
-      if (mouth) mouth.setAttribute('d', 'M39 60Q48 70 57 60');
       dialogue.textContent = customText || (appData.isPro ? `¡${charObj.name} dice: muy cerca del tesoro!` : '¡Caliente! ¡Muy cerca!');
     } else if (status === 'cold') {
       wrap.classList.add('cold');
-      if (mouth) mouth.setAttribute('d', 'M41 64Q48 59 55 64');
       dialogue.textContent = customText || (appData.isPro ? `¡${charObj.name} dice: por ahí no es!` : 'Frío... revisa otro sector.');
     } else {
       wrap.classList.add('idle');
-      if (mouth) mouth.setAttribute('d', 'M40 61Q48 67 56 61');
       dialogue.textContent = customText || charObj.phrase;
     }
   }
@@ -2005,9 +2451,9 @@
   function tapPirateMascot() {
     const charObj = getEquippedCharacter();
     const phrases = [
-      `${charObj.emoji} ${charObj.name}: primero completa los 5 accesorios de la etapa y luego desbloquea al siguiente personaje.`,
-      `${charObj.emoji} ¡Cada nivel requiere 35 XP! Resuelve acertijos y retos para avanzar.`,
-      `${charObj.emoji} ¡A la carga! Todos los exploradores van por el mismo premio final.`
+      `${charObj.name}: primero completa los 5 accesorios de la etapa y luego desbloquea al siguiente personaje.`,
+      `¡Toca cualquier habitación en el plano para ver mi figura ahí mismo!`,
+      `¡Cada nivel requiere 35 XP! Resuelve acertijos y retos relámpago para avanzar.`
     ];
     const msg = phrases[pirateTapCount % phrases.length];
     pirateTapCount++;
@@ -2127,6 +2573,8 @@
     const cluesList = isParent ? player.clues : getEffectiveClues(player);
     const step = getCurrentStep();
     const container = document.getElementById(containerId);
+    const charObj = getEquippedCharacter();
+    const eqIds = (appData.equippedAccessoriesByChar && appData.equippedAccessoriesByChar[charObj.id]) || [];
     container.innerHTML = '';
 
     map.zones.forEach(zone => {
@@ -2182,15 +2630,15 @@
       pin.style.top = clue.y + '%';
 
       if (isParent) {
-        pin.className = 'pin pin-active';
-        pin.textContent = idx + 1;
+        pin.className = `pin pin-active ${clue.isDecoy ? 'pin-decoy' : ''}`;
+        pin.textContent = clue.isDecoy ? '🃏' : (idx + 1);
       } else {
         if (idx < step) {
           pin.className = 'pin pin-done';
           pin.textContent = '✓';
         } else if (idx === step) {
-          pin.className = 'pin pin-active';
-          pin.textContent = idx + 1;
+          pin.className = `pin pin-active ${clue.isDecoy ? 'pin-decoy' : ''}`;
+          pin.textContent = clue.isDecoy ? '🃏' : (idx + 1);
         } else {
           pin.className = 'pin pin-locked';
           pin.textContent = '?';
@@ -2208,13 +2656,17 @@
       container.appendChild(tPin);
     }
 
+    // Figura ilustrada SVG del personaje activo cuando el niño marca en el plano
     if (!isParent && kidPlayerPos) {
-      const pPin = document.createElement('div');
-      pPin.className = 'pin-player';
-      pPin.style.left = kidPlayerPos.x + '%';
-      pPin.style.top = kidPlayerPos.y + '%';
-      pPin.textContent = '📍 Aquí';
-      container.appendChild(pPin);
+      const avatarWrap = document.createElement('div');
+      avatarWrap.className = 'pin-character-avatar';
+      avatarWrap.style.left = kidPlayerPos.x + '%';
+      avatarWrap.style.top = kidPlayerPos.y + '%';
+      avatarWrap.innerHTML = `
+        <div class="avatar-figure-wrap">${buildCharacterSVG(charObj, eqIds, 56, 'hot')}</div>
+        <div class="avatar-tag">${charObj.name}</div>
+      `;
+      container.appendChild(avatarWrap);
     }
   }
 
@@ -2336,7 +2788,7 @@
         <div>🧭 Pistas completadas: ${total} en ${map.title}</div>
         <div>⭐ Nivel alcanzado: ${getPlayerLevel()}</div>
         <div>🪙 Botín actual: ${appData.coins || 0} monedas pirata</div>
-        <div>🎭 Guía de la aventura: ${charObj.emoji} ${charObj.name}</div>
+        <div>🎭 Guía de la aventura: ${charObj.name}</div>
       `;
       document.getElementById('victoryModal').classList.add('open');
       playRadarTone('hit');
@@ -2357,12 +2809,18 @@
     envBadge.style.borderColor = isOutdoor ? '#10B981' : '#3B82F6';
     envBadge.style.color = isOutdoor ? '#065F46' : '#1E40AF';
 
+    document.getElementById('clueDecoyBadge').classList.toggle('hidden', !clue.isDecoy);
+
     document.getElementById('clueZoneHint').textContent = `📍 Zona objetivo: ${targetZone ? targetZone.name : 'Explora el plano'}`;
     document.getElementById('clueTextDisplay').textContent = clue.text;
 
     const extraBox = document.getElementById('extraHintBox');
     extraBox.classList.add('hidden');
     extraBox.textContent = '';
+
+    const lightningBox = document.getElementById('lightningBox');
+    lightningBox.classList.add('hidden');
+    lightningBox.innerHTML = '';
 
     const btnHint = document.getElementById('btnBuyExtraHint');
     if (appData.isPro && !extraHintUnlockedForStep) {
@@ -2401,8 +2859,12 @@
       updateMascot('idle');
     }
 
-    document.getElementById('btnNextStep').textContent =
-      step === total - 1 ? '🎁 ¡Encontré el Tesoro!' : '✅ ¡Ya llegué aquí! Siguiente pista';
+    if (clue.isDecoy) {
+      document.getElementById('btnNextStep').textContent = '🃏 ¡Era un señuelo! Cobrar bonus (+8 🪙) y seguir';
+    } else {
+      document.getElementById('btnNextStep').textContent =
+        step === total - 1 ? '🎁 ¡Encontré el Tesoro!' : '✅ ¡Ya llegué aquí! Siguiente pista';
+    }
 
     startClueTimer();
     triggerRandomEvent();
@@ -2422,6 +2884,7 @@
     const map = getCurrentMap();
     const cluesList = getEffectiveClues(getActivePlayer());
     const step = getCurrentStep();
+    const charObj = getEquippedCharacter();
     const cx = zone.x + zone.w / 2;
     const cy = zone.y + zone.h / 2;
     kidPlayerPos = { x: cx, y: cy };
@@ -2455,7 +2918,7 @@
         addXpAndCoins(gained, 12);
         renderStageAndCharactersShop();
       }
-      msg.textContent = `¡Estás en ${zone.name}! Revisa bien por aquí.${appData.isPro ? ` (+${gained} 🪙 · +12 XP)` : ''}`;
+      msg.textContent = `${charObj.name} llegó a ${zone.name}. ¡Revisa bien por aquí!${appData.isPro ? ` (+${gained} 🪙 · +12 XP)` : ''}`;
       updateMascot('hot', `¡Directo en ${zone.name}!`);
       playRadarTone('hit');
       return;
@@ -2466,30 +2929,35 @@
       badge.textContent = '🔥 Caliente';
       fill.style.width = '75%';
       fill.style.backgroundColor = '#F97316';
-      msg.textContent = `Estás cerca desde ${zone.name}. ¡Sigue buscando!`;
+      msg.textContent = `${charObj.name} está cerca en ${zone.name}. ¡Sigue buscando!`;
       updateMascot('hot', '¡Uff, se siente mucho calor!');
       playRadarTone('warm');
     } else if (dist < 58) {
       badge.textContent = '🌤️ Tibio';
       fill.style.width = '45%';
       fill.style.backgroundColor = '#EAB308';
-      msg.textContent = `Vas a mitad de camino desde ${zone.name}.`;
+      msg.textContent = `${charObj.name} va a mitad de camino en ${zone.name}.`;
       updateMascot('idle', 'Tibio... ¡a explorar otras zonas!');
       playRadarTone('warm');
     } else {
       badge.textContent = '❄️ Frío';
       fill.style.width = '18%';
       fill.style.backgroundColor = '#38BDF8';
-      msg.textContent = `Estás lejos en ${zone.name}. Mira el marcador en el plano.`;
+      msg.textContent = `${charObj.name} está lejos en ${zone.name}. Mira el marcador en el plano.`;
       updateMascot('cold', '¡Por aquí no hay nada, mucho frío!');
       playRadarTone('cold');
     }
   }
 
   function completeCurrentStep() {
-    if (appData.isPro && !currentStepScored) {
-      const speedBonus = (appConfig.ageGroup === 'older' && Number(appData.timerSeconds) > 0 && remainingTime > 0) ? 5 : 0;
-      addXpAndCoins(5 + speedBonus, 12);
+    const clue = getEffectiveClues(getActivePlayer())[getCurrentStep()];
+    if (appData.isPro) {
+      if (clue && clue.isDecoy) {
+        addXpAndCoins(8, 10);
+      } else if (!currentStepScored) {
+        const speedBonus = (appConfig.ageGroup === 'older' && Number(appData.timerSeconds) > 0 && remainingTime > 0) ? 5 : 0;
+        addXpAndCoins(5 + speedBonus, 12);
+      }
     }
     kidPlayerPos = null;
     setCurrentStep(getCurrentStep() + 1);
@@ -2558,6 +3026,7 @@
       renderKidsView();
     } else {
       clearInterval(timerInterval);
+      clearInterval(lightningInterval);
       document.getElementById('kidsView').classList.add('hidden');
       document.getElementById('parentsView').classList.remove('hidden');
       document.getElementById('btnModeKids').classList.remove('active');
@@ -2634,8 +3103,8 @@
       name,
       step: 0,
       clues: [
-        { text: `Ruta de ${name} en ${map.title}: revisa el baño o el living.`, x: 71, y: 52, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca de la toalla o el sofá.', photo: null, audio: null },
-        { text: `Siguiente paso de ${name}: mira hacia el patio.`, x: 35, y: 18, env: 'outdoor', challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de plantas o sombra en el patio.', photo: null, audio: null }
+        { text: `Ruta de ${name} en ${map.title}: revisa el baño o el living.`, x: 71, y: 52, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: 'Mira cerca de la toalla o el sofá.', photo: null, audio: null },
+        { text: `Siguiente paso de ${name}: mira hacia el patio.`, x: 35, y: 18, env: 'outdoor', isDecoy: false, challengeId: 'plant_spot', customChallenge: '', customAnswer: '', extraHint: 'Revisa cerca de plantas o sombra en el patio.', photo: null, audio: null }
       ]
     });
     map.activePlayerId = id;
@@ -2667,10 +3136,10 @@
     const player = getActivePlayer();
     const bar = document.getElementById('markersBar');
     bar.innerHTML = '';
-    player.clues.forEach((_, idx) => {
+    player.clues.forEach((c, idx) => {
       const b = document.createElement('button');
       b.className = `pill-tab ${placementTarget === idx ? 'active' : ''}`;
-      b.textContent = `🚩 Pista ${idx + 1}`;
+      b.textContent = `${c.isDecoy ? '🃏 Señuelo' : '🚩 Pista'} ${idx + 1}`;
       b.onclick = () => {
         placementTarget = idx;
         renderMarkersBar();
@@ -2794,7 +3263,7 @@
       alert(`En plan ${appData.isPro ? 'Pro' : 'Gratis'} el máximo es ${maxClues} pistas por jugador.`);
       return;
     }
-    player.clues.push({ text: 'Nueva pista en casa...', x: 50, y: 50, env: 'indoor', challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: '', photo: null, audio: null });
+    player.clues.push({ text: 'Nueva pista en casa...', x: 50, y: 50, env: 'indoor', isDecoy: false, challengeId: 'auto', customChallenge: '', customAnswer: '', extraHint: '', photo: null, audio: null });
     renderCluesEditor();
     renderBlueprint('parentsBlueprint', true);
     if (editorSubTab === 'markers') renderMarkersBar();
@@ -2834,12 +3303,21 @@
       div.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
           <strong style="color:var(--primary);">Pista ${idx + 1} (${z ? z.name : 'Mapa'})</strong>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-outline btn-sm" onclick="previewClueInKidsMode(${idx})">🧪 Probar pista</button>
-            <button class="btn btn-outline btn-sm" onclick="suggestClueForZone(${idx})">💡 Sugerir pista</button>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="moveClueOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button class="btn btn-outline btn-sm" onclick="moveClueOrder(${idx}, 1)" ${idx === player.clues.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="btn btn-outline btn-sm" onclick="duplicateClue(${idx})">📋</button>
+            <button class="btn btn-outline btn-sm" onclick="previewClueInKidsMode(${idx})">🧪 Probar</button>
+            <button class="btn btn-outline btn-sm" onclick="suggestClueForZone(${idx})">💡 Sugerir</button>
           </div>
         </div>
         <textarea rows="2" onchange="getActivePlayer().clues[${idx}].text = this.value">${clue.text}</textarea>
+        <div style="margin-top:6px;">
+          <label style="font-size:0.8rem; font-weight:700; color:#92400E;">
+            <input type="checkbox" ${clue.isDecoy ? 'checked' : ''} onchange="getActivePlayer().clues[${idx}].isDecoy = this.checked; renderBlueprint('parentsBlueprint', true); if(editorSubTab==='markers') renderMarkersBar();" />
+            🃏 Marcar como pista señuelo (trampa divertida con bonus de monedas)
+          </label>
+        </div>
         <div class="grid-2" style="margin-top:6px;">
           <div>
             <label style="font-size:0.78rem; font-weight:700; color:var(--muted);">🌿 Entorno de la pista:</label>
