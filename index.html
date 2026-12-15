@@ -267,11 +267,41 @@
       margin-top: 4px;
     }
 
-    .char-grid {
+    .stage-panel {
+      background: #FFFDF9;
+      border: 1.5px solid #FDBA74;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .acc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
       gap: 8px;
       margin-top: 8px;
+    }
+
+    .acc-card {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .acc-card.equipped {
+      border-color: #16A34A;
+      background: #DCFCE7;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .char-card {
@@ -280,7 +310,7 @@
       border-radius: 14px;
       padding: 8px;
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
     }
 
@@ -290,7 +320,7 @@
     }
 
     .char-card.locked {
-      opacity: 0.88;
+      opacity: 0.9;
       background: #F1F5F9;
     }
 
@@ -763,12 +793,16 @@
             <span id="proBadge" class="pro-badge hidden">PRO</span>
             <span style="font-size:0.75rem; color:var(--muted);">(Tócalo)</span>
           </div>
+          <div id="equippedAccessoriesText" style="font-size:0.76rem; font-weight:700; color:#475569; margin-top:2px;">Accesorios: ninguno equipado</div>
           <div id="mascotDialogue" class="mascot-dialogue">¡Arrr! ¡A buscar el tesoro!</div>
         </div>
       </div>
 
-      <div id="proCharactersBox" class="hidden" style="margin-bottom:12px; background:#FFFDF9; border:1px solid var(--border); border-radius:14px; padding:10px;">
-        <div style="font-size:0.8rem; font-weight:800; color:var(--muted);">🎭 Tripulación / Desbloqueo por Nivel y Monedas (Modo Pro)</div>
+      <div id="proCharactersBox" class="hidden" style="margin-bottom:12px;">
+        <div id="activeStageBox" class="stage-panel"></div>
+        <div style="font-size:0.8rem; font-weight:800; color:var(--muted); margin-top:8px;">
+          🎭 Tripulación (se desbloquean al completar los 5 accesorios de su etapa)
+        </div>
         <div id="charactersGrid" class="char-grid"></div>
       </div>
 
@@ -975,18 +1009,227 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'buscatesoro_guia_v5';
+  const STORAGE_KEY = 'buscatesoro_guia_v6';
 
   const appConfig = {
     isPro: false,
     ageGroup: 'kids'
   };
 
+  // Orden de lo más básico a lo más genial:
+  // Primero desbloqueas los 5 accesorios de cada personaje; al completar 5/5 se habilita desbloquear al personaje.
   const PIRATE_CHARACTERS = [
-    { id: 'barnaby', name: 'Capitán Barnaby', emoji: '🏴‍☠️', cost: 0, reqLevel: 1, phrase: '¡Arrr! ¡A buscar el tesoro!' },
-    { id: 'parrot', name: 'Loro Vigía', emoji: '🦜', cost: 15, reqLevel: 2, phrase: '¡Squawk! ¡Mira bien cada rincón!' },
-    { id: 'cabinboy', name: 'Grumete Veloz', emoji: '⚓', cost: 30, reqLevel: 3, phrase: '¡A toda vela, grumete!' },
-    { id: 'owl', name: 'Búho del Faro', emoji: '🦉', cost: 45, reqLevel: 4, phrase: '¡Ju-jú! ¡Resuelve el acertijo!' }
+    {
+      id: 'barnaby',
+      name: 'Capitán Barnaby',
+      emoji: '🏴‍☠️',
+      reqLevel: 1,
+      charCost: 0,
+      starterUnlocked: true,
+      phrase: '¡Arrr! ¡Completa los 5 accesorios de cada etapa para abrir el siguiente héroe!',
+      accessories: [
+        { id: 'b1', name: 'Sombrero gastado', emoji: '🎩', cost: 5, reqLevel: 1 },
+        { id: 'b2', name: 'Parche clásico', emoji: '🕶️', cost: 5, reqLevel: 1 },
+        { id: 'b3', name: 'Charretera dorada', emoji: '🥇', cost: 8, reqLevel: 1 },
+        { id: 'b4', name: 'Espada de madera', emoji: '🗡️', cost: 10, reqLevel: 2 },
+        { id: 'b5', name: 'Botas de cubierta', emoji: '🥾', cost: 12, reqLevel: 2 }
+      ]
+    },
+    {
+      id: 'raton_aventurero',
+      name: 'Ratón Aventurero',
+      emoji: '🐭',
+      reqLevel: 2,
+      charCost: 15,
+      phrase: '¡Qué aventura! Equipo listo y a por el tesoro.',
+      accessories: [
+        { id: 'r1', name: 'Guantes blancos', emoji: '🧤', cost: 8, reqLevel: 2 },
+        { id: 'r2', name: 'Pantalón rojo', emoji: '🩳', cost: 10, reqLevel: 2 },
+        { id: 'r3', name: 'Zapatos amarillos', emoji: '👟', cost: 12, reqLevel: 2 },
+        { id: 'r4', name: 'Bandera de mano', emoji: '🚩', cost: 14, reqLevel: 3 },
+        { id: 'r5', name: 'Silbato de salida', emoji: '📣', cost: 16, reqLevel: 3 }
+      ]
+    },
+    {
+      id: 'parrot',
+      name: 'Loro Vigía',
+      emoji: '🦜',
+      reqLevel: 3,
+      charCost: 25,
+      phrase: '¡Squawk! ¡Vigilo desde lo alto cada rincón!',
+      accessories: [
+        { id: 'p1', name: 'Pluma dorada', emoji: '🪶', cost: 12, reqLevel: 3 },
+        { id: 'p2', name: 'Mini parche', emoji: '👁️', cost: 14, reqLevel: 3 },
+        { id: 'p3', name: 'Collar brújula', emoji: '🧭', cost: 16, reqLevel: 3 },
+        { id: 'p4', name: 'Cinta marinera', emoji: '🎀', cost: 18, reqLevel: 4 },
+        { id: 'p5', name: 'Cascabel alerta', emoji: '🔔', cost: 20, reqLevel: 4 }
+      ]
+    },
+    {
+      id: 'vaquero_juguete',
+      name: 'Juguete Vaquero',
+      emoji: '🤠',
+      reqLevel: 4,
+      charCost: 35,
+      phrase: '¡Hay una bota en mi serpiente... digo, hay tesoro cerca!',
+      accessories: [
+        { id: 'v1', name: 'Sombrero fieltro', emoji: '👒', cost: 15, reqLevel: 4 },
+        { id: 'v2', name: 'Pañuelo rojo', emoji: '🧣', cost: 16, reqLevel: 4 },
+        { id: 'v3', name: 'Botas espuelas', emoji: '🥾', cost: 18, reqLevel: 4 },
+        { id: 'v4', name: 'Lazo enrollado', emoji: '🪢', cost: 20, reqLevel: 5 },
+        { id: 'v5', name: 'Estrella sheriff', emoji: '⭐', cost: 22, reqLevel: 5 }
+      ]
+    },
+    {
+      id: 'cabinboy',
+      name: 'Grumete Veloz',
+      emoji: '⚓',
+      reqLevel: 5,
+      charCost: 45,
+      phrase: '¡A toda vela, grumete! ¡No perdemos el ritmo!',
+      accessories: [
+        { id: 'g1', name: 'Cinta veloz', emoji: '💨', cost: 18, reqLevel: 5 },
+        { id: 'g2', name: 'Cinturón ancla', emoji: '⚓', cost: 20, reqLevel: 5 },
+        { id: 'g3', name: 'Polainas cub.', emoji: '🧦', cost: 22, reqLevel: 5 },
+        { id: 'g4', name: 'Cuerda amarre', emoji: '➰', cost: 24, reqLevel: 6 },
+        { id: 'g5', name: 'Medalla grumete', emoji: '🏅', cost: 26, reqLevel: 6 }
+      ]
+    },
+    {
+      id: 'criatura_azul',
+      name: 'Criatura Azul Galáctica',
+      emoji: '👾',
+      reqLevel: 6,
+      charCost: 60,
+      phrase: '¡Bip-bup! ¡Radar espacial activado en la casa!',
+      accessories: [
+        { id: 'a1', name: 'Antenas sensoras', emoji: '📡', cost: 22, reqLevel: 6 },
+        { id: 'a2', name: 'Chaqueta corta', emoji: '🧥', cost: 24, reqLevel: 6 },
+        { id: 'a3', name: 'Visor azul', emoji: '🥽', cost: 26, reqLevel: 6 },
+        { id: 'a4', name: 'Mochila propulsor', emoji: '🎒', cost: 28, reqLevel: 7 },
+        { id: 'a5', name: 'Esfera plasma', emoji: '🔮', cost: 30, reqLevel: 7 }
+      ]
+    },
+    {
+      id: 'owl',
+      name: 'Búho del Faro',
+      emoji: '🦉',
+      reqLevel: 7,
+      charCost: 75,
+      phrase: '¡Ju-jú! ¡La luz del faro guía tu mente!',
+      accessories: [
+        { id: 'o1', name: 'Gorro farero', emoji: '🧢', cost: 25, reqLevel: 7 },
+        { id: 'o2', name: 'Lentes sabio', emoji: '👓', cost: 28, reqLevel: 7 },
+        { id: 'o3', name: 'Bufanda guardia', emoji: '🧣', cost: 30, reqLevel: 7 },
+        { id: 'o4', name: 'Linterna señal', emoji: '🔦', cost: 32, reqLevel: 8 },
+        { id: 'o5', name: 'Pluma escribano', emoji: '✒️', cost: 35, reqLevel: 8 }
+      ]
+    },
+    {
+      id: 'hada_hielo',
+      name: 'Hada del Hielo',
+      emoji: '❄️',
+      reqLevel: 8,
+      charCost: 90,
+      phrase: '¡Un toque de escarcha y descubrimos la pista!',
+      accessories: [
+        { id: 'h1', name: 'Capa escarchada', emoji: '🩵', cost: 30, reqLevel: 8 },
+        { id: 'h2', name: 'Diadema copo', emoji: '👑', cost: 32, reqLevel: 8 },
+        { id: 'h3', name: 'Varita escarcha', emoji: '🪄', cost: 35, reqLevel: 8 },
+        { id: 'h4', name: 'Botines cristal', emoji: '💎', cost: 38, reqLevel: 9 },
+        { id: 'h5', name: 'Estela helada', emoji: '✨', cost: 40, reqLevel: 9 }
+      ]
+    },
+    {
+      id: 'gato_magico',
+      name: 'Gato de Casa Mágica',
+      emoji: '🐱',
+      reqLevel: 9,
+      charCost: 110,
+      phrase: '¡Miau! ¡Cada habitación guarda un rincón mágico!',
+      accessories: [
+        { id: 'm1', name: 'Orejas cascabel', emoji: '🐱', cost: 35, reqLevel: 9 },
+        { id: 'm2', name: 'Collar estrella', emoji: '🌟', cost: 38, reqLevel: 9 },
+        { id: 'm3', name: 'Cola felpa', emoji: '🐾', cost: 40, reqLevel: 9 },
+        { id: 'm4', name: 'Guantes huellas', emoji: '🧤', cost: 42, reqLevel: 10 },
+        { id: 'm5', name: 'Llave maestra', emoji: '🗝️', cost: 45, reqLevel: 10 }
+      ]
+    },
+    {
+      id: 'entrenador_bolsillo',
+      name: 'Entrenador de Bolsillo',
+      emoji: '🧢',
+      reqLevel: 10,
+      charCost: 130,
+      phrase: '¡¡Yo te elijo, gran pista!! ¡Vamos por la victoria!',
+      accessories: [
+        { id: 'e1', name: 'Gorra roja', emoji: '🧢', cost: 40, reqLevel: 10 },
+        { id: 'e2', name: 'Mochila campo', emoji: '🎒', cost: 42, reqLevel: 10 },
+        { id: 'e3', name: 'Cinturón cápsulas', emoji: '🔴', cost: 45, reqLevel: 10 },
+        { id: 'e4', name: 'Riñonera explor.', emoji: '👝', cost: 48, reqLevel: 11 },
+        { id: 'e5', name: 'Gorra victoria', emoji: '🏆', cost: 50, reqLevel: 11 }
+      ]
+    },
+    {
+      id: 'princesa_selva',
+      name: 'Princesa de la Selva',
+      emoji: '🌿',
+      reqLevel: 11,
+      charCost: 155,
+      phrase: '¡El patio y el viento nos muestran el camino!',
+      accessories: [
+        { id: 's1', name: 'Corona flores', emoji: '🌸', cost: 45, reqLevel: 11 },
+        { id: 's2', name: 'Brazalete liana', emoji: '🌿', cost: 48, reqLevel: 11 },
+        { id: 's3', name: 'Medallón ámbar', emoji: '🧡', cost: 50, reqLevel: 11 },
+        { id: 's4', name: 'Sandalias ruta', emoji: '👡', cost: 52, reqLevel: 12 },
+        { id: 's5', name: 'Compás botánico', emoji: '🧭', cost: 55, reqLevel: 12 }
+      ]
+    },
+    {
+      id: 'guardian_lampara',
+      name: 'Guardián de la Lámpara',
+      emoji: '🪔',
+      reqLevel: 12,
+      charCost: 180,
+      phrase: '¡Tres deseos... digo, tres pistas para el gran botín!',
+      accessories: [
+        { id: 'l1', name: 'Turbante gema', emoji: '🟣', cost: 50, reqLevel: 12 },
+        { id: 'l2', name: 'Chaleco dorado', emoji: '🦺', cost: 52, reqLevel: 12 },
+        { id: 'l3', name: 'Lámpara mágica', emoji: '🪔', cost: 55, reqLevel: 12 },
+        { id: 'l4', name: 'Pulseras bronce', emoji: '🥉', cost: 58, reqLevel: 13 },
+        { id: 'l5', name: 'Pergamino enigma', emoji: '📜', cost: 60, reqLevel: 13 }
+      ]
+    },
+    {
+      id: 'pirata_mares_sur',
+      name: 'Pirata de los Mares del Sur',
+      emoji: '🏴',
+      reqLevel: 13,
+      charCost: 210,
+      phrase: '¡Ningún tesoro se resiste a la tripulación de los mares del sur!',
+      accessories: [
+        { id: 'n1', name: 'Bicornio pluma', emoji: '🎩', cost: 55, reqLevel: 13 },
+        { id: 'n2', name: 'Parche insignia', emoji: '🎖️', cost: 58, reqLevel: 13 },
+        { id: 'n3', name: 'Catalejo dorado', emoji: '🔭', cost: 60, reqLevel: 13 },
+        { id: 'n4', name: 'Capa carmesí', emoji: '🟥', cost: 65, reqLevel: 14 },
+        { id: 'n5', name: 'Cofre reliquia', emoji: '🧰', cost: 70, reqLevel: 14 }
+      ]
+    },
+    {
+      id: 'heroe_estelar',
+      name: 'Héroe Estelar Cósmico',
+      emoji: '🚀',
+      reqLevel: 15,
+      charCost: 250,
+      phrase: '¡Más allá de las estrellas, el tesoro ya es nuestro!',
+      accessories: [
+        { id: 'c1', name: 'Casco arcoíris', emoji: '🌈', cost: 65, reqLevel: 15 },
+        { id: 'c2', name: 'Capa constelación', emoji: '🌌', cost: 70, reqLevel: 15 },
+        { id: 'c3', name: 'Botas neón', emoji: '⚡', cost: 75, reqLevel: 15 },
+        { id: 'c4', name: 'Guante energía', emoji: '🧤', cost: 80, reqLevel: 15 },
+        { id: 'c5', name: 'Estela cometa', emoji: '☄️', cost: 85, reqLevel: 15 }
+      ]
+    }
   ];
 
   const PRESET_STORIES = [
@@ -1100,6 +1343,8 @@
     timerSeconds: 45,
     unlockedCharacters: ['barnaby'],
     equippedCharacter: 'barnaby',
+    unlockedAccessories: [],
+    equippedAccessoriesByChar: {},
     completedLogs: [],
     activeMapId: 'map_home',
     maps: {
@@ -1144,8 +1389,9 @@
   let activeEventText = '';
   let logRecordedForCurrentFinish = false;
 
+  // Curva exigente: 35 XP por nivel
   function getPlayerLevel() {
-    return Math.max(1, 1 + Math.floor((appData.xp || 0) / 20));
+    return Math.max(1, 1 + Math.floor((appData.xp || 0) / 35));
   }
 
   function addXpAndCoins(coinsAmount, xpAmount = 0) {
@@ -1158,7 +1404,7 @@
     document.getElementById('playerLevelCount').textContent = newLevel;
     persistData();
     if (newLevel > prevLevel) {
-      updateMascot('hot', `¡Subiste a Nivel ${newLevel}! Revisa nuevos personajes.`);
+      updateMascot('hot', `¡Subiste a Nivel ${newLevel}! Sigue desbloqueando accesorios.`);
     }
   }
 
@@ -1200,6 +1446,224 @@
 
   function getEquippedCharacter() {
     return PIRATE_CHARACTERS.find(c => c.id === appData.equippedCharacter) || PIRATE_CHARACTERS[0];
+  }
+
+  function getUnlockedAccCountForChar(charObj) {
+    const unlockedSet = new Set(appData.unlockedAccessories || []);
+    return charObj.accessories.filter(a => unlockedSet.has(a.id)).length;
+  }
+
+  // Etapa actual = primer personaje que aún no tiene desbloqueados los 5 accesorios o aún no está desbloqueado
+  function getCurrentStageCharacter() {
+    for (const ch of PIRATE_CHARACTERS) {
+      const accCount = getUnlockedAccCountForChar(ch);
+      const isCharUnlocked = appData.unlockedCharacters.includes(ch.id);
+      if (accCount < ch.accessories.length || !isCharUnlocked) {
+        return ch;
+      }
+    }
+    return PIRATE_CHARACTERS[PIRATE_CHARACTERS.length - 1];
+  }
+
+  function getEquippedAccessoriesForChar(charId) {
+    const mapByChar = appData.equippedAccessoriesByChar || {};
+    const list = Array.isArray(mapByChar[charId]) ? mapByChar[charId] : [];
+    const ch = PIRATE_CHARACTERS.find(c => c.id === charId);
+    if (!ch) return [];
+    return ch.accessories.filter(a => list.includes(a.id));
+  }
+
+  function updateEquippedAccessoriesLabel() {
+    const el = document.getElementById('equippedAccessoriesText');
+    if (!el) return;
+    const ch = getEquippedCharacter();
+    const eqList = getEquippedAccessoriesForChar(ch.id);
+    if (!eqList.length) {
+      el.textContent = 'Accesorios: ninguno equipado';
+    } else {
+      el.textContent = `Accesorios: ${eqList.map(a => `${a.emoji} ${a.name}`).join(' · ')}`;
+    }
+  }
+
+  function renderStageAndCharactersShop() {
+    const box = document.getElementById('proCharactersBox');
+    box.classList.toggle('hidden', !appData.isPro);
+    if (!appData.isPro) return;
+
+    const stageChar = getCurrentStageCharacter();
+    const accCount = getUnlockedAccCountForChar(stageChar);
+    const totalAcc = stageChar.accessories.length;
+    const allAccDone = accCount >= totalAcc;
+    const isStageCharUnlocked = appData.unlockedCharacters.includes(stageChar.id);
+    const currentLevel = getPlayerLevel();
+
+    const equippedIds = (appData.equippedAccessoriesByChar && appData.equippedAccessoriesByChar[stageChar.id]) || [];
+
+    const accCardsHtml = stageChar.accessories.map(acc => {
+      const isAccUnlocked = (appData.unlockedAccessories || []).includes(acc.id);
+      const isAccEquipped = equippedIds.includes(acc.id);
+      if (isAccUnlocked) {
+        return `
+          <div class="acc-card ${isAccEquipped ? 'equipped' : ''}">
+            <div style="font-size:1.2rem;">${acc.emoji}</div>
+            <div>${acc.name}</div>
+            <button class="btn ${isAccEquipped ? 'btn-secondary' : 'btn-outline'} btn-sm" style="margin-top:5px; width:100%;" onclick="toggleEquipAccessory('${stageChar.id}', '${acc.id}')">
+              ${isAccEquipped ? '✓ Puesto' : 'Equipar'}
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="acc-card">
+          <div style="font-size:1.2rem;">${acc.emoji}</div>
+          <div>${acc.name}</div>
+          <div style="font-size:0.68rem; color:var(--muted); margin-top:2px;">Nv.${acc.reqLevel} · ${acc.cost} 🪙</div>
+          <button class="btn btn-outline btn-sm" style="margin-top:5px; width:100%;" onclick="unlockAccessory('${acc.id}', ${acc.cost}, ${acc.reqLevel})">
+            🔒 Desbloquear
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    let charFinalActionHtml = '';
+    if (isStageCharUnlocked) {
+      charFinalActionHtml = `
+        <div style="margin-top:8px; font-size:0.82rem; font-weight:800; color:#15803D;">
+          ✓ ¡${stageChar.name} ya está desbloqueado con sus 5/5 accesorios!
+        </div>
+      `;
+    } else if (!allAccDone) {
+      charFinalActionHtml = `
+        <div style="margin-top:8px; font-size:0.8rem; font-weight:800; color:#92400E; background:#FEF3C7; padding:7px 10px; border-radius:10px;">
+          🔒 Primero desbloquea los ${totalAcc} accesorios (${accCount}/${totalAcc}) para poder desbloquear a ${stageChar.name} (Nv.${stageChar.reqLevel} · ${stageChar.charCost} 🪙).
+        </div>
+      `;
+    } else {
+      charFinalActionHtml = `
+        <button class="btn btn-secondary btn-sm" style="width:100%; margin-top:8px;" onclick="unlockStageCharacter('${stageChar.id}', ${stageChar.charCost}, ${stageChar.reqLevel})">
+          🎭 ¡5/5 Accesorios listos! Desbloquear a ${stageChar.name} (Nv.${stageChar.reqLevel} · ${stageChar.charCost} 🪙)
+        </button>
+      `;
+    }
+
+    document.getElementById('activeStageBox').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+        <strong style="font-size:0.86rem; color:#9A3412;">🎒 Paso 1: Accesorios de ${stageChar.emoji} ${stageChar.name}</strong>
+        <span class="badge">${accCount}/${totalAcc} accesorios</span>
+      </div>
+      <div class="acc-grid">${accCardsHtml}</div>
+      ${charFinalActionHtml}
+    `;
+
+    const grid = document.getElementById('charactersGrid');
+    grid.innerHTML = '';
+
+    PIRATE_CHARACTERS.forEach(ch => {
+      const unlocked = appData.unlockedCharacters.includes(ch.id);
+      const equipped = appData.equippedCharacter === ch.id;
+      const cAccCount = getUnlockedAccCountForChar(ch);
+      const card = document.createElement('div');
+      card.className = `char-card ${equipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}`;
+
+      let btnHtml = '';
+      if (equipped) {
+        btnHtml = `<div style="color:var(--primary); margin-top:4px;">✓ Activo</div>`;
+      } else if (unlocked) {
+        btnHtml = `<button class="btn btn-outline btn-sm" style="margin-top:4px; width:100%;" onclick="equipCharacter('${ch.id}')">Usar</button>`;
+      } else {
+        btnHtml = `<div style="font-size:0.68rem; color:#64748B; margin-top:4px;">🔒 Acc: ${cAccCount}/5 · Nv.${ch.reqLevel} · ${ch.charCost}🪙</div>`;
+      }
+
+      card.innerHTML = `
+        <div style="font-size:1.3rem;">${ch.emoji}</div>
+        <div>${ch.name}</div>
+        <div style="font-size:0.68rem; color:var(--muted);">Nv.${ch.reqLevel} · ${cAccCount}/5 acc.</div>
+        ${btnHtml}
+      `;
+      grid.appendChild(card);
+    });
+
+    updateEquippedAccessoriesLabel();
+  }
+
+  function unlockAccessory(accId, cost, reqLevel) {
+    if ((appData.unlockedAccessories || []).includes(accId)) return;
+    const currentLevel = getPlayerLevel();
+    if (currentLevel < reqLevel) {
+      alert(`Necesitas Nivel ${reqLevel} para este accesorio (actual: Nivel ${currentLevel}).`);
+      return;
+    }
+    if ((appData.coins || 0) < cost) {
+      alert(`Necesitas ${cost} monedas pirata para este accesorio.`);
+      return;
+    }
+    appData.coins -= cost;
+    appData.unlockedAccessories = [...(appData.unlockedAccessories || []), accId];
+
+    const stageChar = PIRATE_CHARACTERS.find(c => c.accessories.some(a => a.id === accId));
+    if (stageChar) {
+      const mapByChar = appData.equippedAccessoriesByChar || {};
+      const cur = Array.isArray(mapByChar[stageChar.id]) ? mapByChar[stageChar.id] : [];
+      if (!cur.includes(accId)) {
+        mapByChar[stageChar.id] = [...cur, accId];
+      }
+      appData.equippedAccessoriesByChar = mapByChar;
+    }
+
+    document.getElementById('pirateCoinsCount').textContent = appData.coins;
+    persistData();
+    renderStageAndCharactersShop();
+    updateMascot('hot', '¡Nuevo accesorio desbloqueado y equipado!');
+    playRadarTone('warm');
+  }
+
+  function toggleEquipAccessory(charId, accId) {
+    if (!(appData.unlockedAccessories || []).includes(accId)) return;
+    const mapByChar = appData.equippedAccessoriesByChar || {};
+    const cur = Array.isArray(mapByChar[charId]) ? [...mapByChar[charId]] : [];
+    const idx = cur.indexOf(accId);
+    if (idx >= 0) cur.splice(idx, 1);
+    else cur.push(accId);
+    mapByChar[charId] = cur;
+    appData.equippedAccessoriesByChar = mapByChar;
+    persistData();
+    renderStageAndCharactersShop();
+  }
+
+  function unlockStageCharacter(charId, charCost, reqLevel) {
+    if (appData.unlockedCharacters.includes(charId)) return;
+    const ch = PIRATE_CHARACTERS.find(c => c.id === charId);
+    if (!ch) return;
+    const accCount = getUnlockedAccCountForChar(ch);
+    if (accCount < ch.accessories.length) {
+      alert(`Primero desbloquea los ${ch.accessories.length} accesorios (${accCount}/${ch.accessories.length}) de esta etapa.`);
+      return;
+    }
+    const currentLevel = getPlayerLevel();
+    if (currentLevel < reqLevel) {
+      alert(`Necesitas Nivel ${reqLevel} para desbloquear a ${ch.name} (actual: Nivel ${currentLevel}).`);
+      return;
+    }
+    if ((appData.coins || 0) < charCost) {
+      alert(`Necesitas ${charCost} monedas pirata para desbloquear a ${ch.name}.`);
+      return;
+    }
+    appData.coins -= charCost;
+    appData.unlockedCharacters.push(charId);
+    appData.equippedCharacter = charId;
+    document.getElementById('pirateCoinsCount').textContent = appData.coins;
+    persistData();
+    renderStageAndCharactersShop();
+    updateMascot('hot', `¡Has desbloqueado a ${ch.emoji} ${ch.name}!`);
+    playRadarTone('hit');
+  }
+
+  function equipCharacter(id) {
+    if (!appData.unlockedCharacters.includes(id)) return;
+    appData.equippedCharacter = id;
+    persistData();
+    renderStageAndCharactersShop();
+    updateMascot('idle');
   }
 
   function setEnvFilter(mode, btnEl) {
@@ -1283,7 +1747,7 @@
 
     panel.innerHTML = `
       <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">¿Ya completaste este reto?</div>
-      <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="markChallengeSolved()">🎯 ¡Listo, reto completado! (+10 🪙)</button>
+      <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="markChallengeSolved()">🎯 ¡Listo, reto completado! (+12 🪙 · +15 XP)</button>
     `;
   }
 
@@ -1296,8 +1760,8 @@
     document.getElementById('solvedStatusLabel').textContent = '✅ ¡Reto resuelto!';
     document.getElementById('solvePanel').innerHTML = `<div style="font-size:0.84rem; font-weight:800; color:#15803D;">🎉 ¡Reto superado! Ya puedes avanzar cuando llegues al lugar.</div>`;
     if (appData.isPro) {
-      addXpAndCoins(10, 10);
-      renderCharactersShop();
+      addXpAndCoins(12, 15);
+      renderStageAndCharactersShop();
     }
     updateMascot('hot', '¡Excelente! Reto resuelto con éxito.');
     playRadarTone('hit');
@@ -1337,8 +1801,8 @@
     }
     const roll = Math.random();
     if (roll < 0.25) {
-      addXpAndCoins(5, 5);
-      activeEventText = '🌬️ ¡Evento sorpresa! Viento a favor: ganaste +5 monedas pirata extra.';
+      addXpAndCoins(5, 8);
+      activeEventText = '🌬️ ¡Evento sorpresa! Viento a favor: +5 monedas y +8 XP.';
       banner.textContent = activeEventText;
       banner.classList.remove('hidden');
     } else if (roll < 0.45 && Number(appData.timerSeconds) > 0) {
@@ -1356,6 +1820,7 @@
   function recordCompletedMission(prizeName, playerName, mapTitle) {
     if (logRecordedForCurrentFinish) return;
     logRecordedForCurrentFinish = true;
+    addXpAndCoins(10, 20);
     const entry = {
       title: `${mapTitle} (${playerName})`,
       prize: prizeName,
@@ -1517,6 +1982,7 @@
 
     if (!wrap || !dialogue) return;
     if (titleEl) titleEl.textContent = `${charObj.emoji} ${charObj.name}`;
+    updateEquippedAccessoriesLabel();
 
     wrap.className = 'pirate-tap';
     if (badge) badge.classList.toggle('hidden', !appData.isPro);
@@ -1539,81 +2005,14 @@
   function tapPirateMascot() {
     const charObj = getEquippedCharacter();
     const phrases = [
-      `${charObj.emoji} ${charObj.name}: toca una habitación o zona del patio en el plano para ver el radar.`,
-      `${charObj.emoji} ¡Resuelve acertijos, gana monedas y sube de nivel para desbloquear compañeros!`,
+      `${charObj.emoji} ${charObj.name}: primero completa los 5 accesorios de la etapa y luego desbloquea al siguiente personaje.`,
+      `${charObj.emoji} ¡Cada nivel requiere 35 XP! Resuelve acertijos y retos para avanzar.`,
       `${charObj.emoji} ¡A la carga! Todos los exploradores van por el mismo premio final.`
     ];
     const msg = phrases[pirateTapCount % phrases.length];
     pirateTapCount++;
     updateMascot('hot', msg);
     playRadarTone('warm');
-  }
-
-  function renderCharactersShop() {
-    const box = document.getElementById('proCharactersBox');
-    box.classList.toggle('hidden', !appData.isPro);
-    if (!appData.isPro) return;
-
-    const grid = document.getElementById('charactersGrid');
-    grid.innerHTML = '';
-    const currentLevel = getPlayerLevel();
-
-    PIRATE_CHARACTERS.forEach(ch => {
-      const unlocked = appData.unlockedCharacters.includes(ch.id);
-      const equipped = appData.equippedCharacter === ch.id;
-      const meetsLevel = currentLevel >= ch.reqLevel;
-      const meetsCoins = (appData.coins || 0) >= ch.cost;
-      const card = document.createElement('div');
-      card.className = `char-card ${equipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}`;
-
-      let actionBtn = '';
-      if (equipped) {
-        actionBtn = `<div style="color:var(--primary); margin-top:4px;">✓ Activo</div>`;
-      } else if (unlocked) {
-        actionBtn = `<button class="btn btn-outline btn-sm" style="margin-top:4px; width:100%;" onclick="equipCharacter('${ch.id}')">Usar</button>`;
-      } else {
-        const label = `🔒 Nv.${ch.reqLevel} · 🪙${ch.cost}`;
-        const canBuy = meetsLevel && meetsCoins;
-        actionBtn = `<button class="btn ${canBuy ? 'btn-secondary' : 'btn-outline'} btn-sm" style="margin-top:4px; width:100%;" onclick="unlockCharacter('${ch.id}', ${ch.cost}, ${ch.reqLevel})">${label}</button>`;
-      }
-
-      card.innerHTML = `
-        <div style="font-size:1.35rem;">${ch.emoji}</div>
-        <div>${ch.name}</div>
-        <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Req: Nv.${ch.reqLevel} · ${ch.cost} 🪙</div>
-        ${actionBtn}
-      `;
-      grid.appendChild(card);
-    });
-  }
-
-  function equipCharacter(id) {
-    if (!appData.unlockedCharacters.includes(id)) return;
-    appData.equippedCharacter = id;
-    persistData();
-    renderCharactersShop();
-    updateMascot('idle');
-  }
-
-  function unlockCharacter(id, cost, reqLevel) {
-    if (appData.unlockedCharacters.includes(id)) return;
-    const currentLevel = getPlayerLevel();
-    if (currentLevel < reqLevel) {
-      alert(`Necesitas alcanzar el Nivel ${reqLevel} para desbloquear este personaje (actual: Nivel ${currentLevel}).`);
-      return;
-    }
-    if ((appData.coins || 0) < cost) {
-      alert(`Necesitas ${cost} monedas pirata. ¡Sigue buscando pistas y acertijos!`);
-      return;
-    }
-    appData.coins -= cost;
-    appData.unlockedCharacters.push(id);
-    appData.equippedCharacter = id;
-    document.getElementById('pirateCoinsCount').textContent = appData.coins;
-    persistData();
-    renderCharactersShop();
-    updateMascot('hot', `¡Desbloqueaste a ${getEquippedCharacter().name}!`);
-    playRadarTone('hit');
   }
 
   function loadSaved() {
@@ -1628,6 +2027,10 @@
             ? parsed.unlockedCharacters
             : ['barnaby'],
           equippedCharacter: parsed.equippedCharacter || 'barnaby',
+          unlockedAccessories: Array.isArray(parsed.unlockedAccessories) ? parsed.unlockedAccessories : [],
+          equippedAccessoriesByChar: parsed.equippedAccessoriesByChar && typeof parsed.equippedAccessoriesByChar === 'object'
+            ? parsed.equippedAccessoriesByChar
+            : {},
           completedLogs: Array.isArray(parsed.completedLogs) ? parsed.completedLogs : [],
           maps: {
             ...appData.maps,
@@ -1916,7 +2319,7 @@
     const levelNum = getPlayerLevel();
 
     renderKidsProBar();
-    renderCharactersShop();
+    renderStageAndCharactersShop();
     renderCompletedLog();
     document.getElementById('pirateCoinsCount').textContent = appData.coins || 0;
     document.getElementById('playerLevelCount').textContent = levelNum;
@@ -1931,7 +2334,7 @@
       document.getElementById('victorySummaryBox').innerHTML = `
         <div>🏆 Premio común: ${prizeName}</div>
         <div>🧭 Pistas completadas: ${total} en ${map.title}</div>
-        <div>⭐ Nivel alcanzado: ${levelNum}</div>
+        <div>⭐ Nivel alcanzado: ${getPlayerLevel()}</div>
         <div>🪙 Botín actual: ${appData.coins || 0} monedas pirata</div>
         <div>🎭 Guía de la aventura: ${charObj.emoji} ${charObj.name}</div>
       `;
@@ -2049,10 +2452,10 @@
       const gained = 10 + timeBonus;
       if (appData.isPro && !currentStepScored) {
         currentStepScored = true;
-        addXpAndCoins(gained, 10);
-        renderCharactersShop();
+        addXpAndCoins(gained, 12);
+        renderStageAndCharactersShop();
       }
-      msg.textContent = `¡Estás en ${zone.name}! Revisa bien por aquí.${appData.isPro ? ` (+${gained} 🪙 · +10 XP)` : ''}`;
+      msg.textContent = `¡Estás en ${zone.name}! Revisa bien por aquí.${appData.isPro ? ` (+${gained} 🪙 · +12 XP)` : ''}`;
       updateMascot('hot', `¡Directo en ${zone.name}!`);
       playRadarTone('hit');
       return;
@@ -2086,7 +2489,7 @@
   function completeCurrentStep() {
     if (appData.isPro && !currentStepScored) {
       const speedBonus = (appConfig.ageGroup === 'older' && Number(appData.timerSeconds) > 0 && remainingTime > 0) ? 5 : 0;
-      addXpAndCoins(5 + speedBonus, 10);
+      addXpAndCoins(5 + speedBonus, 12);
     }
     kidPlayerPos = null;
     setCurrentStep(getCurrentStep() + 1);
